@@ -58,3 +58,8 @@ run_cmd do
 #print axioms C19SchrodingerPoisson.native_modal_link_energy_coercive
 #print axioms C19SchrodingerPoisson.matter_source_interaction_split
 #print axioms C19SchrodingerPoisson.leading_reciprocal_centered_work
+#print axioms C19SchrodingerPoisson.box_sobolev_sixth
+#print axioms C19SchrodingerPoisson.native_sobolev_sixth
+#print axioms C19SchrodingerPoisson.live_quiet_far_field
+#print axioms C19SchrodingerPoisson.native_relative_onsite_absorption
+#print axioms C19SchrodingerPoisson.live_reference_segment_work
