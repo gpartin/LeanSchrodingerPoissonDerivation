@@ -22,6 +22,7 @@ run_cmd do
 #check LeanEinstein.c19_slice_kernel_asymptotic
 #check LeanEinstein.c19_radial_symbol_from_native
 #check LeanDirac.cubic_character_neighbor
+#check LeanGauge.Matter.cross
 
 #print axioms C19SchrodingerPoisson.defects_from_native_step
 #print axioms C19SchrodingerPoisson.joint_residual_bounds
@@ -41,3 +42,13 @@ run_cmd do
 #print axioms C19SchrodingerPoisson.live_joint_spectral_slow_time
 #print axioms C19SchrodingerPoisson.regulator_synthesis_adiabatic
 #print axioms C19SchrodingerPoisson.poisson_prepared_regulator_adiabatic
+#print axioms C19SchrodingerPoisson.live_weak_charge_step
+#print axioms C19SchrodingerPoisson.live_total_link_charge
+#print axioms C19SchrodingerPoisson.live_carrier_source_total
+#print axioms C19SchrodingerPoisson.charge_potential_variation_bound
+#print axioms C19SchrodingerPoisson.regulator_source_correction_bound
+#print axioms C19SchrodingerPoisson.live_charge_poisson_remainder
+#print axioms C19SchrodingerPoisson.live_carrier_variation_bound
+#print axioms C19SchrodingerPoisson.live_density_error_of_force_variation
+#print axioms C19SchrodingerPoisson.infrared_envelope_tends_to_zero
+#print axioms C19SchrodingerPoisson.poisson_prepared_regulator_integrable_source

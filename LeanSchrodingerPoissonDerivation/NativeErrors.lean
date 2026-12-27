@@ -37,6 +37,75 @@ theorem regulator_source_density_split (p c : Profile CubicSite) (i : CubicSite)
   push_cast
   ring
 
+/-- All non-Poisson terms in the native regulator source are cubic in the
+small amplitude parameter under weak-field and long-wave bounds. This
+estimate allows a complex live regulator and keeps the flat well term. -/
+theorem regulator_source_correction_bound (p c : Profile CubicSite) (i : CubicSite)
+    {e P C D : ℝ} (he : 0 ≤ e) (he1 : e ≤ 1)
+    (hP : 0 ≤ P) (hC : 0 ≤ C)
+    (hp : ‖p i‖ ≤ e * P) (hc : ‖c i - 19‖ ≤ e * C)
+    (hd : ‖stencil infiniteC19 (fun j => c j * p j) i‖ ≤ e^2 * D) :
+    ‖regulatorSourceCorrection p c i‖ ≤ e^3 *
+      (P^2 * C + (19 + C) * (3 * ((38 + C) * C)^5 / 19^8) + P * D / 361) := by
+  let L := (38 + C) * C
+  let W := 3 * L^5 / 19^8
+  have hnorm : ‖c i‖ ≤ 19 + C := by
+    have ha := norm_add_le (c i - 19) (19 : ℂ)
+    rw [sub_add_cancel, show ‖(19 : ℂ)‖ = 19 by norm_num] at ha
+    linarith only [ha, hc, mul_le_of_le_one_left hC he1]
+  have hdiff : |‖c i‖ - 19| ≤ e * C := by
+    have hh := abs_norm_sub_norm_le (c i) (19 : ℂ)
+    rw [show ‖(19 : ℂ)‖ = 19 by norm_num] at hh
+    exact hh.trans hc
+  have hdens : |Complex.normSq (c i) - 19^2| ≤ e * L := by
+    rw [Complex.normSq_eq_norm_sq, show ‖c i‖^2 - 19^2 =
+      (‖c i‖ - 19) * (‖c i‖ + 19) by ring, abs_mul,
+      abs_of_nonneg (show 0 ≤ ‖c i‖ + 19 by positivity)]
+    calc
+      _ ≤ (e * C) * (38 + C) :=
+        mul_le_mul hdiff (by linarith only [hnorm]) (by positivity) (by positivity)
+      _ = e * L := by unfold L; ring
+  have hpow : e^5 ≤ e^3 := by
+    rw [show e^5 = e^3 * e^2 by ring]
+    exact mul_le_of_le_one_right (by positivity) (by
+      simpa using pow_le_pow_left₀ he he1 2)
+  have hwell : |calibrationWell (Complex.normSq (c i))| ≤ e^3 * W := by
+    unfold calibrationWell
+    rw [abs_div, abs_mul, abs_pow, abs_of_pos (by norm_num : (0 : ℝ) < 3),
+      abs_of_pos (by norm_num : (0 : ℝ) < 19^8)]
+    calc
+      _ ≤ 3 * (e * L)^5 / 19^8 := by gcongr
+      _ = e^5 * W := by unfold W; ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right hpow (by unfold W L; positivity)
+  have hlocal : ‖-(Complex.normSq (p i) : ℂ) * (c i - 19)‖ ≤ e^3 * (P^2 * C) := by
+    rw [norm_mul, norm_neg, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (Complex.normSq_nonneg _), Complex.normSq_eq_norm_sq]
+    calc
+      _ ≤ (e * P)^2 * (e * C) :=
+        mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) hp 2) hc (norm_nonneg _) (by positivity)
+      _ = _ := by ring
+  have hradial : ‖(calibrationWell (Complex.normSq (c i)) : ℂ) * c i‖ ≤ e^3 * ((19 + C) * W) := by
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    calc
+      _ ≤ (e^3 * W) * (19 + C) := mul_le_mul hwell hnorm (norm_nonneg _) (by unfold W L; positivity)
+      _ = _ := by ring
+  have harea : ‖star (p i) * stencil infiniteC19 (fun j => c j * p j) i / 361‖ ≤
+      e^3 * (P * D / 361) := by
+    rw [norm_div, norm_mul, norm_star, show ‖(361 : ℂ)‖ = 361 by norm_num]
+    calc
+      _ ≤ (e * P) * (e^2 * D) / 361 :=
+        div_le_div_of_nonneg_right (mul_le_mul hp hd (norm_nonneg _) (by positivity)) (by norm_num)
+      _ = _ := by ring
+  unfold regulatorSourceCorrection
+  have hh := norm_add_le
+    (-(Complex.normSq (p i) : ℂ) * (c i - 19) -
+      (calibrationWell (Complex.normSq (c i)) : ℂ) * c i)
+    (star (p i) * stencil infiniteC19 (fun j => c j * p j) i / 361)
+  have ha := norm_sub_le (-(Complex.normSq (p i) : ℂ) * (c i - 19))
+    ((calibrationWell (Complex.normSq (c i)) : ℂ) * c i)
+  change _ ≤ e^3 * (P^2 * C + (19 + C) * W + P * D / 361)
+  linarith only [hh, ha, hlocal, hradial, harea]
+
 def matterSource (p c : Profile CubicSite) (i : CubicSite) : ℂ :=
   psiForce infiniteC19 p c i - matterFree p i
 

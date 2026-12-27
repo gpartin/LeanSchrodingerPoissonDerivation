@@ -29,15 +29,22 @@ interval. The remaining proof must discharge its spectral input
 hypotheses on a nonzero family from the nonlinear dynamics, with
 estimates independent of the lattice and time refinement.
 
-The `O(ε)` χ estimate by itself loses a power in the matter-feedback
-equation. The temporal-variation estimate can recover that power if
-its inverse-square weighted source norm is bounded. This requires
-control of the slowly changing density, the oscillatory part of the
-massive field, and the far-field tail of the moving Poisson potential.
-In particular, a time-varying total source can make an extra inverse
-Laplacian singular at low frequency, so the temporal input estimate
-must be checked against the exact matter history and cannot be inferred
-from localized consistency errors alone.
+The exact transport law now identifies the conserved source and
+separates its redistribution from the carrier mismatch in the
+instantaneous density. The second time difference of the charge
+potential is an explicit pairing of changes in the live bond
+currents with Green-kernel differences. The new `L¹` propagation
+bound accommodates an integrable low-frequency pole, including
+one from a varying instantaneous-density monopole.
+
+The state still has to supply the quantitative slow-time estimates.
+In particular, prove a uniform endpoint-plus-variation bound of order
+`h² ε⁴` for the exact demodulated matter force to control the
+carrier contribution to the density source, and an integrable
+uniform envelope of order `h² ε⁶` for the remaining regulator
+forcing. The charge identity alone places no bound on the magnitude
+of its bond currents. The nonlinear estimate must also control how
+the resulting χ remainder changes Ψ over the same time interval.
 
 A LeanPool submission claiming nonlinear convergence still requires
 that source estimate, a closed matter stability bound, and an owner audit.

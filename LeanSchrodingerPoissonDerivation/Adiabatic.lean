@@ -36,6 +36,31 @@ private theorem increment_bound {w : ℂ} {g f : ℕ → ℂ}
         rw [norm_mul, hw, one_mul, hv]
         linarith only [ih]
 
+/-- Summation by parts for a unit rotation with arbitrary initial data.
+The endpoint and variation costs give a bound without counting steps. -/
+theorem rotation_input_variation_bound {w : ℂ} {g f : ℕ → ℂ}
+    (hw : ‖w‖ = 1) (step : ∀ j, g (j + 1) = w * g j + f j) (n : ℕ) :
+    ‖1 - w‖ * ‖g n‖ ≤ ‖1 - w‖ * ‖g 0‖ + (‖f 0‖ + ‖f n‖ + inputVariation f n) := by
+  let a := fun j => g j - w^j * g 0
+  have ha0 : a 0 = 0 := by simp [a]
+  have hast (j : ℕ) : a (j + 1) = w * a j + f j := by
+    dsimp only [a]
+    rw [step j, pow_succ]
+    ring
+  have he : (1 - w) * a n = f n - (a (n + 1) - a n) := by
+    linear_combination hast n
+  have hA : ‖1 - w‖ * ‖a n‖ ≤ ‖f 0‖ + ‖f n‖ + inputVariation f n := by
+    rw [← norm_mul, he]
+    exact (norm_sub_le _ _).trans (by linarith only [increment_bound hw hast ha0 n])
+  have hn : ‖g n‖ ≤ ‖a n‖ + ‖g 0‖ := by
+    have hdecomp : g n = a n + w^n * g 0 := by unfold a; ring
+    simpa only [norm_mul, norm_pow, hw, one_pow, one_mul] using
+      (calc ‖g n‖ = ‖a n + w^n * g 0‖ := congrArg norm hdecomp
+            _ ≤ ‖a n‖ + ‖w^n * g 0‖ := norm_add_le _ _)
+  calc
+    _ ≤ ‖1 - w‖ * (‖a n‖ + ‖g 0‖) := mul_le_mul_of_nonneg_left hn (norm_nonneg _)
+    _ ≤ _ := by rw [mul_add]; linarith only [hA]
+
 private theorem first_difference_variation {z w : ℂ} {u f : ℕ → ℂ}
     (roots : z * w = 1) (hw : ‖w‖ = 1) (evolves : DrivenMode z w u f)
     (hu0 : u 0 = 0) (hu1 : u 1 = 0) (n : ℕ) :

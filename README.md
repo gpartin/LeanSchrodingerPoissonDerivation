@@ -33,6 +33,18 @@ Lean research on the Schrödinger–Poisson scaling of the pinned C19 native
   `poisson_prepared_regulator_adiabatic` bounds this remainder by `O(ε²)`
   after scaling, if the remaining input satisfies the temporal-variation
   hypothesis. Only the two initial χ layers are prepared from the response.
+- `live_total_link_charge` proves exact conservation on the infinite
+  lattice for compact initial matter and arbitrary live χ.
+  `charge_potential_variation_bound` controls the second time difference
+  of its Poisson readout by changes of the native bond currents.
+- `live_density_error_of_force_variation` gives the `O(ε⁶)` difference
+  between the staggered charge source and the one-layer matter density
+  under explicit bounds on the prepared mismatch and the variation of the
+  exact native carrier force.
+- `poisson_prepared_regulator_integrable_source` needs an integrable
+  forcing envelope over the whole frequency cube. It permits a local
+  inverse-square pole and proves uniform slow-time convergence of the
+  regulator remainder under that envelope.
 
 **The nonlinear convergence proof remains open.** The full-frequency
 propagation estimates are proved. The remaining task is deriving their

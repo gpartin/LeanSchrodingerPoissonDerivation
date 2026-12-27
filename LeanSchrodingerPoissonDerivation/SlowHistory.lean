@@ -6,6 +6,7 @@ Authors: G. D. Partin
 import LeanSchrodingerPoissonDerivation.NativeErrors
 import LeanSchrodingerPoissonDerivation.Synthesis
 import LeanSchrodingerPoissonDerivation.Adiabatic
+import LeanSchrodingerPoissonDerivation.InfraredControl
 
 /-! # Conditional slow-time bounds for one exact native history -/
 
@@ -285,16 +286,11 @@ def poissonPreparedHistory (h : ℝ) (s0 s1 : Finset CubicSite)
     (p0 p1 : Profile CubicSite) : History :=
   polarizedHistory h p0 (instantaneousRegulator s0 p0) p1 (instantaneousRegulator s1 p1)
 
-/-- If the remaining native χ forcing has the stated spectral variation,
-the dynamically evolving regulator tracks the instantaneous Poisson
-response of its own matter field with order ε² scaled error. The initial
-data and the leading source cancellation are certified on this history. -/
-theorem poisson_prepared_regulator_adiabatic {h eps : ℝ}
-    (hh : 0 < h) (hhmax : h ≤ 1 / 16) (he : 0 < eps)
+private theorem poissonPrepared_readout {h eps : ℝ}
+    (hh : 0 < h) (hhmax : h ≤ 1 / 16)
     {s0 s1 : Finset CubicSite} {p0 p1 : Profile CubicSite}
     (h0 : ∀ i ∉ s0, p0 i = 0) (h1 : ∀ i ∉ s1, p1 i = 0)
-    (n : ℕ) (f : ℕ → Momentum → ℂ) (M : Momentum → ℝ)
-    (hM : ∀ k, 0 ≤ M k) (hint : Integrable (fun k => M k / ‖k‖^2))
+    (n : ℕ) (f : ℕ → Momentum → ℂ)
     (hInt : ∀ j ≤ n, Integrable (f j) (spectrumMeasure eps))
     (hload : ∀ j ≤ n, ∀ x,
       let live := poissonPreparedHistory h s0 s1 p0 p1
@@ -302,12 +298,10 @@ theorem poisson_prepared_regulator_adiabatic {h eps : ℝ}
       synthesize eps (f j) x =
         (h : ℂ)^2 * regulatorSourceCorrection (live (j + 1)).1 (live (j + 1)).2 x -
         centerDifference (fun l => Q l x) j)
-    (hvar : ∀ k ∈ frequencyCube eps,
-      ‖f 0 k‖ + ‖f n k‖ + inputVariation (fun j => f j k) n ≤ h^2 * eps^6 * M k)
     (i : CubicSite) :
     let live := poissonPreparedHistory h s0 s1 p0 p1
     let Q := fun j => instantaneousRegulator (matterSupport s0 s1 j) (live j).1
-    ‖(live n).2 i - Q n i‖ / eps^2 ≤ 2 * Real.pi^2 * eps^2 * ∫ k, M k / ‖k‖^2 := by
+    (live n).2 i - Q n i = synthesize eps (response eps h 0 (windowInput n f) n) i := by
   let live := poissonPreparedHistory h s0 s1 p0 p1
   let Q := fun j => instantaneousRegulator (matterSupport s0 s1 j) (live j).1
   let C : ℕ → Profile CubicSite := fun j x => (live j).2 x - Q j x
@@ -334,6 +328,32 @@ theorem poisson_prepared_regulator_adiabatic {h eps : ℝ}
       simp only [ofReal_zero, zero_mul, sub_zero]
       unfold centerDifference at hrow hinput
       linear_combination hrow - hinput)
+  exact congrFun hC i
+
+/-- If the remaining native χ forcing has the stated spectral variation,
+the dynamically evolving regulator tracks the instantaneous Poisson
+response of its own matter field with order ε² scaled error. The initial
+data and the leading source cancellation are certified on this history. -/
+theorem poisson_prepared_regulator_adiabatic {h eps : ℝ}
+    (hh : 0 < h) (hhmax : h ≤ 1 / 16) (he : 0 < eps)
+    {s0 s1 : Finset CubicSite} {p0 p1 : Profile CubicSite}
+    (h0 : ∀ i ∉ s0, p0 i = 0) (h1 : ∀ i ∉ s1, p1 i = 0)
+    (n : ℕ) (f : ℕ → Momentum → ℂ) (M : Momentum → ℝ)
+    (hM : ∀ k, 0 ≤ M k) (hint : Integrable (fun k => M k / ‖k‖^2))
+    (hInt : ∀ j ≤ n, Integrable (f j) (spectrumMeasure eps))
+    (hload : ∀ j ≤ n, ∀ x,
+      let live := poissonPreparedHistory h s0 s1 p0 p1
+      let Q := fun l => instantaneousRegulator (matterSupport s0 s1 l) (live l).1
+      synthesize eps (f j) x =
+        (h : ℂ)^2 * regulatorSourceCorrection (live (j + 1)).1 (live (j + 1)).2 x -
+        centerDifference (fun l => Q l x) j)
+    (hvar : ∀ k ∈ frequencyCube eps,
+      ‖f 0 k‖ + ‖f n k‖ + inputVariation (fun j => f j k) n ≤ h^2 * eps^6 * M k)
+    (i : CubicSite) :
+    let live := poissonPreparedHistory h s0 s1 p0 p1
+    let Q := fun j => instantaneousRegulator (matterSupport s0 s1 j) (live j).1
+    ‖(live n).2 i - Q n i‖ / eps^2 ≤ 2 * Real.pi^2 * eps^2 * ∫ k, M k / ‖k‖^2 := by
+  let F := windowInput n f
   have hvariation (k : Momentum) :
       inputVariation (fun j => F j k) n = inputVariation (fun j => f j k) n := by
     unfold inputVariation
@@ -341,8 +361,8 @@ theorem poisson_prepared_regulator_adiabatic {h eps : ℝ}
     intro j hj
     have h : j < n := Finset.mem_range.mp hj
     simp [F, windowInput, h.le, show j + 1 ≤ n by omega]
-  change ‖C n i‖ / eps^2 ≤ _
-  rw [hC, normalized_readout eps he]
+  dsimp only
+  rw [poissonPrepared_readout hh hhmax h0 h1 n f hInt hload i, normalized_readout eps he]
   apply regulator_synthesis_adiabatic hh hhmax he
     (fun k j => response eps h 0 F j k) (fun k j => F j k) M (fourierPhase eps i)
     hM (fourier_phase_norm eps i) hint (fun k _ j => by simp [response, modalTrace])
@@ -351,6 +371,40 @@ theorem poisson_prepared_regulator_adiabatic {h eps : ℝ}
   rw [hvariation k, show F 0 = f 0 by simp [F, windowInput],
     show F n = f n by simp [F, windowInput]]
   exact hvar k hk
+
+/-- Close the low-frequency response on the exact Poisson-prepared
+history under an L¹ envelope for the actual remainder load. This weaker
+hypothesis allows an integrable inverse-square pole. -/
+theorem poisson_prepared_regulator_integrable_source {h eps T : ℝ}
+    (hh : 0 < h) (hhmax : h ≤ 1 / 16) (he : 0 < eps) (hT : 0 ≤ T)
+    {s0 s1 : Finset CubicSite} {p0 p1 : Profile CubicSite}
+    (h0 : ∀ i ∉ s0, p0 i = 0) (h1 : ∀ i ∉ s1, p1 i = 0)
+    (n : ℕ) (ht : (n : ℝ) * h * eps^2 ≤ T) (f : ℕ → Momentum → ℂ) (M : Momentum → ℝ)
+    (hM : ∀ k, 0 ≤ M k) (hint : Integrable M)
+    (hInt : ∀ j ≤ n, Integrable (f j) (spectrumMeasure eps))
+    (hload : ∀ j ≤ n, ∀ x,
+      let live := poissonPreparedHistory h s0 s1 p0 p1
+      let Q := fun l => instantaneousRegulator (matterSupport s0 s1 l) (live l).1
+      synthesize eps (f j) x =
+        (h : ℂ)^2 * regulatorSourceCorrection (live (j + 1)).1 (live (j + 1)).2 x -
+        centerDifference (fun l => Q l x) j)
+    (hbound : ∀ k ∈ frequencyCube eps, ∀ j ≤ n, ‖f j k‖ ≤ h^2 * eps^6 * M k)
+    (i : CubicSite) :
+    let live := poissonPreparedHistory h s0 s1 p0 p1
+    let Q := fun j => instantaneousRegulator (matterSupport s0 s1 j) (live j).1
+    ‖(live n).2 i - Q n i‖ / eps^2 ≤ ∫ k, infraredEnvelope T eps M k := by
+  dsimp only
+  rw [poissonPrepared_readout hh hhmax h0 h1 n f hInt hload i, normalized_readout eps he]
+  let F := windowInput n f
+  apply regulator_synthesis_integrable_source hh hhmax he hT
+    (fun k j => response eps h 0 F j k) (fun k j => F j k) M (fourierPhase eps i)
+    hM (fourier_phase_norm eps i) hint (fun k _ j => by simp [response, modalTrace])
+    (fun _ => rfl) (fun _ => rfl) _ ht
+  intro k hk j
+  by_cases hj : j ≤ n
+  · simpa [F, windowInput, hj] using hbound k hk j hj
+  · simp only [F, windowInput, ite_eq_right hj, Pi.zero_apply, norm_zero]
+    exact mul_nonneg (by positivity) (hM k)
 
 end
 end C19SchrodingerPoisson

@@ -90,3 +90,48 @@ The treatment of rapidly oscillating wave errors and prepared data was
 informed by the related [Zakharov analysis of Bao and Su](https://doi.org/10.1137/16M1078112).
 Those equations have different source terms. The proof here uses the
 discrete C19 symbol and the native source identity above.
+
+## Live charge transport and nonlinear forcing
+
+At each site, the temporal link charge is the imaginary pairing of Ψ
+at two consecutive layers. Its difference is the sum of the directed
+currents of the live area field χΨ. Integrating against a test puts one
+difference on the test by pairing reverse bonds. Compact initial Ψ is
+enough to make every such sum finite at each layer. The unweighted
+sum is exactly constant for the whole freely evolving history.
+
+Divide the link charge by the imaginary part of the exact rest carrier
+to compare it with the one-layer intensity. The difference is an
+explicit term involving the change in Ψ after removing the carrier.
+The charge-generated Poisson field has constant total source. Its
+second time difference pairs a Green-kernel bond difference with
+the difference of successive currents. The common carrier cancels
+from that difference. Both live Ψ and live χ enter the remaining
+area increment. The regulator equation relative to the charge potential
+retains its original well and all reciprocal forces, along with the
+exact difference between link charge and one-layer intensity.
+
+The carrier mismatch satisfies a first-order native recurrence. After
+removing the rest phase from the input, summation by parts bounds this
+mismatch by its launch value and the endpoint norms and variation of
+the actual force. For `0 < h ≤ 1/16` the rotation denominator is at
+least `30h`. Launch mismatch of order `h ε⁴`, matter amplitude of
+order `ε²`, and a rotating force endpoint-plus-variation bound of
+order `h² ε⁴` imply a density source error of order `ε⁶`.
+The variation estimate for an actual localized history is still required.
+
+`regulator_source_correction_bound` separately bounds the pointwise
+non-Poisson χ force by order `ε⁶` under bounds on the live Ψ amplitude,
+the complex χ deviation, and the C19 stencil of χΨ. The bound keeps
+the radial well and reciprocal area term. The remaining proof has to
+derive these bounds in a spatial norm that also controls their Fourier
+envelope over the entire interval.
+
+The regulator propagation estimate now takes the better of the
+gap-free finite-time bound and the nonzero-frequency estimate.
+Dominated convergence on the full three-dimensional frequency cube
+gives a uniform remainder bound tending to zero for a fixed
+integrable input envelope of size `h² ε⁶`. This allows an
+inverse-square low-frequency pole on bounded frequency regions.
+The remaining dynamical proof must produce that envelope and bound
+the carrier force variation from the live initial-value problem.

@@ -128,6 +128,15 @@ private theorem complex_stencil_real (q : CubicSite → ℝ) (i : CubicSite) :
   push_cast
   ring
 
+theorem finite_source_stencil (s : Finset CubicSite) (density : CubicSite → ℝ)
+    (support : ∀ i ∉ s, density i = 0) (i : CubicSite) :
+    stencil infiniteC19 (fun j => (finiteSourcePotential s density j : ℂ)) i =
+      19 * (density i : ℂ) := by
+  rw [complex_stencil_real, finite_source_poisson]
+  by_cases hi : i ∈ s
+  · simp [hi]
+  · simp [hi, support i hi]
+
 theorem matter_potential_stencil (s : Finset CubicSite)
     (p : Profile CubicSite) (support : ∀ i, i ∉ s → p i = 0) (i : CubicSite) :
     stencil infiniteC19 (fun j =>
