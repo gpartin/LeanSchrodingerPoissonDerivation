@@ -66,11 +66,27 @@ Lean research on the Schrödinger–Poisson scaling of the pinned C19 native
   `live_midpoint_error` gives the exact adjustment to the native middle
   layer. `live_total_relative_charge_step` identifies the source of the
   relative matter charge after the summable spatial flux cancels.
+- `live_total_compensated_work` combines both native link energies, the
+  phase-normalized relative charge and the two leading onsite potentials.
+  With summable fluxes, the increment is precisely the remaining work and
+  the relative charge input. `coupled_relative_energy_coercive` controls
+  both adjusted velocities, both bond energies and the scaled matter norm
+  under explicit weak-field hypotheses.
+- `onsite_cubic_spatial_bounds` bounds the cubic matter and mixed regulator
+  onsite force differences using the matter ℓ² and ℓ³ norms and the
+  regulator ℓ⁶ norm. The regulator deviation may have an infinite ℓ² norm.
+- `poisson_prepared_from_feedback_budget` starts from two matched
+  Poisson-prepared layers and propagates the energy cap over the full
+  slow-time interval if the local remaining work and charge input satisfy
+  the stated budget while the preceding link is within the cap. The
+  initial relative energy is exactly zero. The Poisson preparation fixes
+  the initial regulator through the density and leaves the matter carrier
+  phase to be specified separately.
 
-**The nonlinear convergence proof remains open.** The full-frequency
-propagation estimates are proved. The remaining task is deriving their
-input bounds from a nontrivial, well-prepared localized solution of the
-coupled native equations, including the evolving matter feedback into χ.
+**The nonlinear convergence proof remains open.** The continuation theorem
+reduces the task to a local feedback budget on an admissible link. That
+budget still has to be derived for a nontrivial, well-prepared localized
+solution and a regular Schrödinger–Poisson reference.
 The prepared infinite-lattice comparison has Ψ decaying to zero far away;
 it does not model an occupied CMB-like ambient state.
 The separately proved gravity point-source preparation is used only as a

@@ -52,11 +52,12 @@ that source estimate, a closed matter stability bound, and an owner audit.
 The carrier-adjusted work balance is exact for the native two-row
 history. Free modal coercivity supplies no bound on the nonlinear
 source norms by itself. The centered onsite identity accounts for the
-leading reciprocal forces on a symmetric segment. It leaves reference
-variation, a cubic increment and the task of matching the segment to
-the carrier-adjusted work at native time layers. Spatial summability
-and uniform bounds for those terms and the remaining bond work have
-yet to be derived from the proposed localized preparations.
+leading reciprocal forces using both link endpoints. It leaves explicit
+reference variation, phase alignment, cubic and centering work. The
+combined energy controls the two fields under the stated smallness and
+spatial hypotheses. The cubic matter and mixed regulator onsite
+differences have ℓ² bounds. The full budget and its summability hypotheses
+have yet to be derived on an admissible link for a localized comparison.
 
 The spatial Sobolev theorem and the exact propagation of far-field
 decay remove the need to assume square summability of the χ deviation
@@ -65,14 +66,17 @@ uniform spatial caps on the errors. It does not bound the full
 nonlinear work from the two initial layers. The separate work bounds
 must enter the same stability argument.
 
-The exterior-area and cubic onsite contributions now have explicit
-slow-time work bounds under the stated spatial and increment caps.
-The native midpoint formula is an identity. It does not yet give the
-required bound on replacing the midpoint force by the force at the
-native layer. The relative charge law cancels the free transport
-globally with summable flux, leaving the actual error input. A closed
-nonlinear theorem must propagate its energy and charge caps from
-initial data and absorb the remaining onsite and consistency errors.
+The native midpoint formula and pointwise centering estimates have yet
+to be combined into an aggregate work bound. The global compensated
+balance includes the relative charge input and cancels all summable
+transport fluxes. The continuation theorem proves the cap by induction
+from the two matched initial layers given the local remaining-work
+estimate. A closed nonlinear theorem must discharge that premise,
+including the flat-well term, the charge remainder and the comparison
+defects. Matching the first two reference layers supplies zero initial
+relative energy. Phase reversal of the second Ψ layer leaves its
+prepared χ unchanged, so the density prescription alone cannot certify
+a slow carrier.
 
 No action, stencil, or parameter was changed. No `sorry`, custom axiom, or
 simulation is used in the compiled owner chain.
