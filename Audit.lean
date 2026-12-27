@@ -27,6 +27,7 @@ run_cmd do
 #print axioms C19SchrodingerPoisson.regulator_mode_slow_time
 #print axioms C19SchrodingerPoisson.finite_source_poisson
 #print axioms C19SchrodingerPoisson.matter_sourced_finite_poisson
+#print axioms C19SchrodingerPoisson.scaled_matter_source_poisson
 #print axioms C19SchrodingerPoisson.infinite_defects_from_native_step
 #print axioms C19SchrodingerPoisson.infinite_history_eq
 #print axioms C19SchrodingerPoisson.infinite_carrier_covariance

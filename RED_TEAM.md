@@ -18,7 +18,9 @@ Symptoms: `regulator_mode_slow_time` assumes a positive root gap and a forcing
 bound for one mode. The periodic zero mode has no positive gap;
 `periodic_poisson_zero_source` excludes any nonzero unneutralized periodic
 Poisson preparation. The infinite-lattice Green comparison supplies a static
-source response, not an evolving error estimate.
+source response, not an evolving error estimate. Its rescaled source identity
+does not establish the slow-profile Taylor bound required by
+`joint_residual_bounds`.
 
 Expected symptoms: A theorem with one native Ψ–χ history, prepared data,
 explicit topology/norm and boundary class, a bound on both coupled errors

@@ -116,5 +116,35 @@ theorem matter_sourced_finite_poisson (s : Finset CubicSite)
   · simp [hi]
   · simp [hi, support i hi]
 
+private theorem complex_stencil_real (q : CubicSite → ℝ) (i : CubicSite) :
+    stencil infiniteC19 (fun j => (q j : ℂ)) i =
+      (spring infiniteC19 q i : ℂ) := by
+  unfold stencil spectralRulerForce spring
+  push_cast
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro n _
+  simp only [Complex.real_smul]
+  push_cast
+  ring
+
+/-- Scaling the Green potential by the small spatial parameter gives the
+correct leading load in the *scaled* regulator row. This is still a static
+source identity; its slow-profile Taylor bound is a separate hypothesis. -/
+theorem scaled_matter_source_poisson (s : Finset CubicSite)
+    (A : Profile CubicSite) (support : ∀ i, i ∉ s → A i = 0)
+    (e : ℝ) (he : e ≠ 0) (i : CubicSite) :
+    scaledStencil infiniteC19 e
+      (fun j => (e : ℂ) * (finiteSourcePotential s
+        (fun k => Complex.normSq (A k)) j : ℂ)) i =
+          19 * Complex.normSq (A i) := by
+  unfold scaledStencil
+  rw [stencil_scale, complex_stencil_real,
+    matter_sourced_finite_poisson s A support i]
+  have heC : (e : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr he
+  field_simp [heC]
+  push_cast
+  rfl
+
 end
 end C19SchrodingerPoisson

@@ -13,6 +13,8 @@ Lean research on the Schrödinger–Poisson scaling of the pinned C19 native
   discrete rest carrier removes the leading centered-time error.
 - `matter_sourced_finite_poisson` constructs the static infinite-lattice
   leading Poisson potential from the **same** finite-support matter amplitude.
+- `scaled_matter_source_poisson` checks the extra ε² normalization needed to
+  feed that source into the scaled regulator residual.
 - `periodic_poisson_zero_source` proves that a periodic, unneutralized,
   positive matter source cannot solve that Poisson equation.
 - `regulator_mode_slow_time` controls one resolved, prepared regulator mode
