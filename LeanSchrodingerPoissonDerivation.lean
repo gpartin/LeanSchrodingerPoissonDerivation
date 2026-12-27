@@ -4,3 +4,5 @@ import LeanSchrodingerPoissonDerivation.TimeSampling
 import LeanSchrodingerPoissonDerivation.ZeroMode
 import LeanSchrodingerPoissonDerivation.RegulatorMode
 import LeanSchrodingerPoissonDerivation.PhaseFrame
+import LeanSchrodingerPoissonDerivation.SlowHistory
+import LeanSchrodingerPoissonDerivation.Adiabatic

@@ -20,6 +20,8 @@ run_cmd do
 #check SchrodingerFormal.schrodinger_remainder_bound
 #check LeanEinstein.c19_slice_kernel_fundamental
 #check LeanEinstein.c19_slice_kernel_asymptotic
+#check LeanEinstein.c19_radial_symbol_from_native
+#check LeanDirac.cubic_character_neighbor
 
 #print axioms C19SchrodingerPoisson.defects_from_native_step
 #print axioms C19SchrodingerPoisson.joint_residual_bounds
@@ -31,3 +33,11 @@ run_cmd do
 #print axioms C19SchrodingerPoisson.infinite_defects_from_native_step
 #print axioms C19SchrodingerPoisson.infinite_history_eq
 #print axioms C19SchrodingerPoisson.infinite_carrier_covariance
+#print axioms C19SchrodingerPoisson.live_error_updates
+#print axioms C19SchrodingerPoisson.polarized_matter_supported
+#print axioms C19SchrodingerPoisson.live_regulator_poisson_remainder
+#print axioms C19SchrodingerPoisson.inverse_radius_square_integrable
+#print axioms C19SchrodingerPoisson.stencil_synthesize
+#print axioms C19SchrodingerPoisson.live_joint_spectral_slow_time
+#print axioms C19SchrodingerPoisson.regulator_synthesis_adiabatic
+#print axioms C19SchrodingerPoisson.poisson_prepared_regulator_adiabatic

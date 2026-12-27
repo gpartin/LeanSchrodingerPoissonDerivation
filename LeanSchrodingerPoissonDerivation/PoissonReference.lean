@@ -128,6 +128,15 @@ private theorem complex_stencil_real (q : CubicSite → ℝ) (i : CubicSite) :
   push_cast
   ring
 
+theorem matter_potential_stencil (s : Finset CubicSite)
+    (p : Profile CubicSite) (support : ∀ i, i ∉ s → p i = 0) (i : CubicSite) :
+    stencil infiniteC19 (fun j =>
+      (finiteSourcePotential s (fun a => Complex.normSq (p a)) j : ℂ)) i =
+      19 * (Complex.normSq (p i) : ℂ) := by
+  rw [complex_stencil_real, matter_sourced_finite_poisson s p support i]
+  push_cast
+  rfl
+
 /-- Scaling the Green potential by the small spatial parameter gives the
 correct leading load in the *scaled* regulator row. This is still a static
 source identity; its slow-profile Taylor bound is a separate hypothesis. -/

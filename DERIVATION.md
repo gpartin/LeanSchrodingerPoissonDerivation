@@ -40,3 +40,53 @@ Phi therefore still needs an estimate for the complex error.
    alone does not certify convergence on the e-inverse time interval.
 4. Establish or delimit slow-time convergence on a single native history.
    Document the weakest preparation and stability hypotheses actually proved.
+
+## Full-spectrum stability on the native history
+
+The time step is `h`. The slow coordinate and time are `X = ε i` and
+`T = ε² n h` in native lattice units. This is a mathematical envelope
+comparison. An operational clock and ruler calibration is a separate step.
+
+`Spectrum.lean` uses the gravity symbol at the pinned revision and the
+definitionally equal native C19 symbol. Positive face bonds bound
+`‖k‖ / π` by the square root of the symbol for all momenta in the fundamental
+cube. After rescaling, the modal denominator is controlled by `1/‖k‖`.
+`Synthesis.lean` uses C19Core's exact plane-wave neighbor relation and proves
+that Fourier synthesis intertwines the infinite native stencil with this
+multiplier. No positive low-frequency cutoff is used. The singleton at zero
+has zero volume in the infinite-lattice Fourier integral.
+
+`NativeErrors.lean` subtracts an arbitrary reference from one exact
+native history. Each resulting row has its free stencil plus the
+full nonlinear force difference and the signed comparison defect.
+`SlowHistory.lean` identifies the position errors with the synthesis
+of the corresponding driven modes. It requires only source information
+from the stated observation interval and matched first two layers.
+With a fixed integrable envelope for the matter forcing of size
+`h² ε⁴ (ε² + h²)` and an inverse-radius integrable envelope for the
+regulator forcing of size `h² ε⁶`, the scaled errors tend to zero
+uniformly over the sites and finite slow-time interval as `h, ε → 0`.
+Both roots of the massive recurrence contribute to the estimate.
+
+`Adiabatic.lean` derives a second frequency denominator from
+summation by parts in time. The stronger χ estimate requires the
+sum of endpoint norms and the total input variation to be at most
+`h² ε⁶` times an inverse-radius-squared integrable envelope.
+In three dimensions this pole is integrable on every bounded frequency
+cube. A global envelope must also handle the higher-frequency tail.
+
+The exact Poisson subtraction uses the actual matter profile at
+each native layer. Two finitely supported initial Ψ layers imply
+finite Ψ support at any finite update, even with a noncompact χ
+field. The resulting χ remainder is driven by the full native
+source correction and the second time difference of the potential
+computed from that same Ψ history. Neither that time variation nor
+the closed nonlinear matter feedback estimate is proved by the
+linear frequency bounds.
+
+The two-frequency treatment was informed by the related continuum limit
+of [Bechouche, Mauser, and Selberg](https://arxiv.org/abs/math/0202201).
+The treatment of rapidly oscillating wave errors and prepared data was
+informed by the related [Zakharov analysis of Bao and Su](https://doi.org/10.1137/16M1078112).
+Those equations have different source terms. The proof here uses the
+discrete C19 symbol and the native source identity above.

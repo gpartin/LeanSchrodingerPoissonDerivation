@@ -19,12 +19,25 @@ Lean research on the Schrödinger–Poisson scaling of the pinned C19 native
   positive matter source cannot solve that Poisson equation.
 - `regulator_mode_slow_time` controls one resolved, prepared regulator mode
   over a slow-time interval when its root gap and forcing bounds hold.
+- `live_joint_spectral_slow_time` bounds both errors for one freely evolving
+  native history, using the Fourier norms of the full error inputs over the
+  observation interval. Those inputs include the coupled nonlinear force
+  differences. With fixed integrable envelopes the scaled errors are
+  `O(ε² + h²)` for Ψ and `O(ε)` for χ, uniformly in site and slow time.
+- `regulator_synthesis_adiabatic` gives `O(ε²)` for χ under a bound on the
+  temporal variation of its input. The spatial majorant is integrable at
+  zero in three dimensions.
+- `live_regulator_poisson_remainder` cancels the leading density load against
+  the instantaneous Green response to the actual native Ψ field. The live χ
+  force and the second time difference of that response remain explicit.
+  `poisson_prepared_regulator_adiabatic` bounds this remainder by `O(ε²)`
+  after scaling, if the remaining input satisfies the temporal-variation
+  hypothesis. Only the two initial χ layers are prepared from the response.
 
-These are consistency and conditional mode results. They do **not** yet prove
-that a freely evolved, localized native Ψ–χ history converges to a coupled
-Schrödinger–Poisson solution over slow time. In particular, a bound uniform
-over the regulator's zero and arbitrarily small spatial frequencies, with
-well-prepared initial data and the coupled matter feedback, is still needed.
+**The nonlinear convergence proof remains open.** The full-frequency
+propagation estimates are proved. The remaining task is deriving their
+input bounds from a nontrivial, well-prepared localized solution of the
+coupled native equations, including the evolving matter feedback into χ.
 The prepared infinite-lattice comparison has Ψ decaying to zero far away;
 it does not model an occupied CMB-like ambient state.
 The separately proved gravity point-source preparation is used only as a
