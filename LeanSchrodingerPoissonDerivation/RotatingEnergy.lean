@@ -125,6 +125,39 @@ private theorem bond_pair_increment {S : Type} (g : C19Lattice S)
 def rotatingTest {S : Type} (z : ℂ) (old now next : Profile S) : Profile S :=
   fun i => next i - old i + (star z - z) * now i
 
+/-- Exact difference between the phase-aligned segment center and the
+    native update layer. The right-hand side retains the actual force
+    input, including any reference defect. -/
+theorem aligned_midpoint_error (z a b c F : ℂ) (hz : Complex.normSq z = 1)
+    (step : c = (z + star z) * b - a + F) :
+    (star z * c + z * a) / 2 - b =
+      star z * ((star z - z) * (b - z * a) + F) / 2 := by
+  have hu : star z * z = 1 := by
+    rw [mul_comm, Complex.star_def, Complex.mul_conj, hz, Complex.ofReal_one]
+  simp only [Complex.star_def] at hu step ⊢
+  linear_combination ((starRingEnd ℂ) z / 2) * step +
+    (b + ((starRingEnd ℂ) z - z) * a / 2) * hu
+
+/-- The adjustment from the symmetric mean to the native layer carries
+    an extra timestep in front of the backward carrier increment. -/
+theorem aligned_midpoint_error_norm (h mu : ℝ) (hh : 0 ≤ h) (z a b c F : ℂ)
+    (carrier : Carrier h z mu) (step : c = (z + star z) * b - a + F) :
+    ‖(star z * c + z * a) / 2 - b‖ ≤ h * |mu| * ‖b - z * a‖ + ‖F‖ / 2 := by
+  have hz : normSq z = 1 := by rw [Complex.normSq_eq_norm_sq, carrier.unit, one_pow]
+  have hgap : ‖star z - z‖ = 2 * h * |mu| := by
+    have he : star z - z = -((h : ℂ) * (-2 * I * (mu : ℂ))) := by
+      rw [← carrier.skew, neg_sub]
+    rw [he, norm_neg, norm_mul, norm_mul, norm_mul, norm_neg, norm_I, mul_one,
+      Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hh]
+    norm_num
+    ring
+  rw [aligned_midpoint_error z a b c F hz step, norm_div, norm_mul, norm_star,
+    carrier.unit, one_mul, show ‖(2 : ℂ)‖ = 2 by norm_num]
+  calc
+    _ ≤ (‖(star z - z) * (b - z * a)‖ + ‖F‖) / 2 :=
+      div_le_div_of_nonneg_right (norm_add_le _ _) (by norm_num)
+    _ = _ := by rw [norm_mul, hgap]; ring
+
 def linkEnergy {S : Type} (g : C19Lattice S) (h : ℝ) (z : ℂ)
     (old now : Profile S) (i : S) : ℝ :=
   normSq (now i - z * old i) / h^2 + bondPair g old now i
@@ -339,6 +372,36 @@ theorem live_coupled_link_energy_balance (h : ℝ) (hh : h ≠ 0)
       linkEnergy infiniteC19 h 1 (C n) (C (n + 1)) i) = _
   simp only [add_div]
   linarith only [hψ, hχ]
+
+/-- The centering offsets on one exact two-field history. The χ offset
+    contains its live stencil, reciprocal nonlinear response and reference
+    defect. The Ψ offset also contains the carrier-adjusted backward increment. -/
+theorem live_midpoint_error (h : ℝ) (z : ℂ) (mu : ℝ) (carrier : Carrier h z mu)
+    (p0 c0 p1 c1 : Profile CubicSite) (ref : History) (n : ℕ) (i : CubicSite) :
+    let live := polarizedHistory h p0 c0 p1 c1
+    let P := fun j x => (live j).1 x - (ref j).1 x
+    let C := fun j x => (live j).2 x - (ref j).2 x
+    (star z * P (n+2) i + z * P n i) / 2 - P (n+1) i =
+      star z * ((star z - z) * (P (n+1) i - z * P n i) +
+        ((h : ℂ)^2 * stencil infiniteC19 (P (n+1)) i + matterErrorInput h live ref n i)) / 2 ∧
+    (C (n+2) i + C n i) / 2 - C (n+1) i =
+      ((h : ℂ)^2 * stencil infiniteC19 (C (n+1)) i + regulatorErrorInput h live ref n i) / 2 := by
+  let live := polarizedHistory h p0 c0 p1 c1
+  let P := fun j x => (live j).1 x - (ref j).1 x
+  let C := fun j x => (live j).2 x - (ref j).2 x
+  have hz : normSq z = 1 := by rw [Complex.normSq_eq_norm_sq, carrier.unit, one_pow]
+  obtain ⟨hm, hc⟩ := live_error_updates h p0 c0 p1 c1 ref n i
+  change P (n + 2) i = 2 * P (n + 1) i - P n i +
+    (h : ℂ)^2 * matterFree (P (n + 1)) i + matterErrorInput h live ref n i at hm
+  change C (n + 2) i = 2 * C (n + 1) i - C n i +
+    (h : ℂ)^2 * stencil infiniteC19 (C (n + 1)) i + regulatorErrorInput h live ref n i at hc
+  refine ⟨aligned_midpoint_error z (P n i) (P (n+1) i) (P (n+2) i) _ hz ?_, ?_⟩
+  · rw [carrier.trace]
+    unfold matterFree at hm
+    linear_combination hm
+  · change (C (n+2) i + C n i) / 2 - C (n+1) i =
+      ((h : ℂ)^2 * stencil infiniteC19 (C (n+1)) i + regulatorErrorInput h live ref n i) / 2
+    linear_combination hc / 2
 
 end
 end C19SchrodingerPoisson

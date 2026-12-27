@@ -22,7 +22,7 @@ private theorem boxSite_faces (o : CubicSite) (x y z : ℕ) :
   refine ⟨?_, ?_, ?_⟩ <;> funext j <;> fin_cases j <;>
     norm_num [boxSite, infiniteC19, infiniteC19Neighbor, c19Coord] <;> omega
 
-private theorem bondPair_self (p : Profile CubicSite) (i : CubicSite) :
+theorem bondPair_self (p : Profile CubicSite) (i : CubicSite) :
     bondPair infiniteC19 p p i =
       ∑ d : C19Neighbor, c19Weight d * ‖edgeDifference infiniteC19 p i d‖^2 := by
   have he (a : ℂ) : realPair a a = ‖a‖^2 := by

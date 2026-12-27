@@ -189,4 +189,39 @@ accumulated reference work is at most `T (19 B + 152 A) K²`, where
 `h ε⁴ B`, and the reference Ψ half change has ℓ³ norm at most
 `h ε³ A`. These are spatial caps on the stated interval. The remaining
 work estimate must derive the caps for the live errors from the initial
-layers and control the cubic increment, force centering, and bond terms.
+layers. The next section bounds the cubic increment and bond terms under
+those caps and identifies the remaining force-centering estimate.
+
+## Exterior-area work, cubic onsite work and relative charge
+
+For reference matter `p`, reference regulator `19 + b` and errors
+`u,v`, the full live area difference is
+`19u + bu + pv + uv`. The free matter stencil already accounts for
+the contribution of `19u` with a uniform regulator. The native force
+split retains the remaining differences in both rows, including `uv`.
+Under the stated weak-field profile caps, the exterior-area force
+differences have ℓ² norms bounded by `22 P K` and `7 P K`, where
+`P` bounds the weak reference fields and specified reference derivatives
+and `K` controls the errors. Directed bond energy and decay supply the
+error amplitude and gradient bounds. Relative site norms need no
+square summability of χ. If `P = ε² M` and each work direction has
+ℓ² norm at most `2hK`, the accumulated absolute area work is at most
+`58 M T K²` for `N h ε² ≤ T`.
+
+The cubic term in the centered onsite identity has total absolute work
+at most `h² T (19 B + 19 + 38 A) K²` under the stated increment caps
+and `K ≤ ε² ≤ 1`. The difference between the symmetric phase-aligned
+center and the exact native layer has an explicit formula in terms of
+the backward adjusted increment and the full input of that row.
+The phase-normalized relative matter charge controls the matter
+squared-amplitude norm up to the squared adjusted increment divided by
+the squared imaginary part of the carrier. Its exact change receives
+the matter error input, and the free C19 flux cancels globally when it
+is summable. A common real onsite potential contributes zero at leading
+order to that charge. The remaining leading charge source is the
+regulator error times the reference matter.
+
+The integrated estimates above require spatial caps along the interval.
+The proof still needs to propagate those caps from the chosen initial
+layers by bounding force centering, remaining onsite work and the
+comparison defects in a single relative energy estimate.

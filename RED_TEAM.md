@@ -62,8 +62,17 @@ The spatial Sobolev theorem and the exact propagation of far-field
 decay remove the need to assume square summability of the χ deviation
 itself. The accumulated reference-variation estimate still assumes
 uniform spatial caps on the errors. It does not bound the full
-nonlinear work from the two initial layers. The cubic onsite work and
-the remaining native bond work must enter the same stability argument.
+nonlinear work from the two initial layers. The separate work bounds
+must enter the same stability argument.
+
+The exterior-area and cubic onsite contributions now have explicit
+slow-time work bounds under the stated spatial and increment caps.
+The native midpoint formula is an identity. It does not yet give the
+required bound on replacing the midpoint force by the force at the
+native layer. The relative charge law cancels the free transport
+globally with summable flux, leaving the actual error input. A closed
+nonlinear theorem must propagate its energy and charge caps from
+initial data and absorb the remaining onsite and consistency errors.
 
 No action, stencil, or parameter was changed. No `sorry`, custom axiom, or
 simulation is used in the compiled owner chain.

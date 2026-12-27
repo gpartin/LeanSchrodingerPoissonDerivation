@@ -59,6 +59,13 @@ Lean research on the Schrödinger–Poisson scaling of the pinned C19 native
 - `live_reference_segment_work` bounds the accumulated reference
   variation in the leading onsite interaction of one live history over
   the full slow-time interval, under explicit spatial energy caps.
+- `reciprocal_area_force_from_energy` and `reciprocal_area_work_slow_time`
+  bound both nonlinear exterior-area force differences and their
+  accumulated work under spatial energy and adjusted-increment caps.
+- `leading_cubic_work_slow_time` bounds the cubic centered onsite term.
+  `live_midpoint_error` gives the exact adjustment to the native middle
+  layer. `live_total_relative_charge_step` identifies the source of the
+  relative matter charge after the summable spatial flux cancels.
 
 **The nonlinear convergence proof remains open.** The full-frequency
 propagation estimates are proved. The remaining task is deriving their
