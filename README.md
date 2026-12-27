@@ -59,3 +59,5 @@ packet.
 Run `python -X utf8 verify.py` to compile every owner module and audit its
 axioms. See [DERIVATION.md](DERIVATION.md) for the scaling and
 [RED_TEAM.md](RED_TEAM.md) for the open acceptance gate.
+
+[Support independent mathematical research](https://emergentphysicslab.com/sponsor)
