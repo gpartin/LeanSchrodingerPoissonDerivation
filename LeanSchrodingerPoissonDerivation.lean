@@ -11,3 +11,5 @@ import LeanSchrodingerPoissonDerivation.ReciprocalWork
 import LeanSchrodingerPoissonDerivation.SpatialWork
 import LeanSchrodingerPoissonDerivation.CubicWork
 import LeanSchrodingerPoissonDerivation.RelativeCharge
+import LeanSchrodingerPoissonDerivation.ForceCentering
+import LeanSchrodingerPoissonDerivation.GlobalWork

@@ -221,7 +221,44 @@ is summable. A common real onsite potential contributes zero at leading
 order to that charge. The remaining leading charge source is the
 regulator error times the reference matter.
 
-The integrated estimates above require spatial caps along the interval.
-The proof still needs to propagate those caps from the chosen initial
-layers by bounding force centering, remaining onsite work and the
-comparison defects in a single relative energy estimate.
+## Continuation from two prepared layers
+
+The combined relative energy `Eₙ` adds the two centered link energies,
+`4 ε²` times the phase-normalized relative matter charge, and the leading
+relative onsite potential at both endpoints. For `0 < h ≤ 1/32`,
+`Re z ≥ 1/2`, `|Im z| ≥ 4h` and the stated weak-field spatial caps,
+`coupled_relative_energy_coercive` controls both adjusted velocities,
+both bond energies and `ε²` times the matter squared norm. The argument
+uses the spatial bond energy and decay for the regulator. `E₀ = 0` when
+the reference matches both Poisson-prepared layers.
+
+`live_total_compensated_work` computes `Eₙ₊₁ − Eₙ` directly from the
+native history. All three summable directed fluxes cancel. Both
+leading reciprocal forces are accounted for through the onsite
+potential, with explicit terms for reference variation, phase
+alignment, force centering, the centered cubic increment and the
+relative charge input. The pointwise force-centering inequalities
+express the cost using the actual midpoint offsets. The separate
+`onsite_cubic_spatial_bounds` controls the cubic matter and mixed
+regulator onsite force differences by `11 P² U + 3 P A K` and
+`6 P² U + P A K` in ℓ², respectively. Here `P` bounds the pointwise
+amplitudes, `U` the matter error in ℓ², `A` reference matter in ℓ³,
+and `K` the regulator error in ℓ⁶. `flat_well_force_difference`
+also proves fourth-order pointwise suppression in the χ density offset.
+
+Let `δ = h ε²`. `poisson_prepared_from_feedback_budget` propagates
+the cap `Eₙ ≤ R` for all `n δ ≤ T` once the local remaining work
+and scaled charge input are bounded by `c δ (Eₙ + Eₙ₊₁) + δ f`
+whenever `Eₙ ≤ R`. For `c δ ≤ 1/2` and `2 f T exp(4cT) ≤ R`,
+the theorem yields `Eₙ ≤ 2 f (n δ) exp(4c n δ)`. The local estimate
+may contain the next energy because the scalar proof absorbs its
+coefficient. The two reference layers must match the actual preparation.
+Poisson initialization uses only density, so matching the carrier phase
+is a separate preparation condition.
+
+To close nonlinear convergence, prove the local budget from the exact
+equations on an admissible link and a regular localized comparison.
+This requires summability and compatible quantitative control of the
+segment offsets, the summed flat-well work and remaining charge terms, and the
+comparison defects in the same estimate. The theorem does not assume a
+bound on all future links.
