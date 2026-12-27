@@ -1,0 +1,20 @@
+name = "LeanSchrodingerPoissonDerivation"
+defaultTargets = ["LeanSchrodingerPoissonDerivation"]
+
+[[lean_lib]]
+name = "LeanSchrodingerPoissonDerivation"
+
+[[require]]
+name = "C19Core"
+git = "https://github.com/gpartin/C19Core.git"
+rev = "c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7"
+
+[[require]]
+name = "LeanGravityDerivation"
+git = "https://github.com/gpartin/LeanGravityDerivation.git"
+rev = "30d1f8021e5a92440edffeafe0f12152df7ef09a"
+
+[[require]]
+name = "LeanSchrodingerDerivation"
+git = "https://github.com/gpartin/LeanSchrodingerDerivation.git"
+rev = "27c3d0b032cb0b7c6a372ef8279217545df042cf"
