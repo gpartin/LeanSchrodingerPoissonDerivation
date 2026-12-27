@@ -9,3 +9,5 @@ import LeanSchrodingerPoissonDerivation.Adiabatic
 import LeanSchrodingerPoissonDerivation.ChargePoisson
 import LeanSchrodingerPoissonDerivation.ReciprocalWork
 import LeanSchrodingerPoissonDerivation.SpatialWork
+import LeanSchrodingerPoissonDerivation.CubicWork
+import LeanSchrodingerPoissonDerivation.RelativeCharge

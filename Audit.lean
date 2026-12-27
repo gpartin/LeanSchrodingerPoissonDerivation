@@ -63,3 +63,11 @@ run_cmd do
 #print axioms C19SchrodingerPoisson.live_quiet_far_field
 #print axioms C19SchrodingerPoisson.native_relative_onsite_absorption
 #print axioms C19SchrodingerPoisson.live_reference_segment_work
+#print axioms C19SchrodingerPoisson.native_source_difference_area_split
+#print axioms C19SchrodingerPoisson.reciprocal_area_force_from_energy
+#print axioms C19SchrodingerPoisson.reciprocal_area_work_slow_time
+#print axioms C19SchrodingerPoisson.leading_cubic_work_slow_time
+#print axioms C19SchrodingerPoisson.live_midpoint_error
+#print axioms C19SchrodingerPoisson.aligned_midpoint_error_norm
+#print axioms C19SchrodingerPoisson.carrier_density_coercive
+#print axioms C19SchrodingerPoisson.live_total_relative_charge_step
