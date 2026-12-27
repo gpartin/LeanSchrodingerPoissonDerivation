@@ -7,3 +7,4 @@ import LeanSchrodingerPoissonDerivation.PhaseFrame
 import LeanSchrodingerPoissonDerivation.SlowHistory
 import LeanSchrodingerPoissonDerivation.Adiabatic
 import LeanSchrodingerPoissonDerivation.ChargePoisson
+import LeanSchrodingerPoissonDerivation.ReciprocalWork

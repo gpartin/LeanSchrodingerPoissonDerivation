@@ -45,6 +45,13 @@ Lean research on the Schrödinger–Poisson scaling of the pinned C19 native
   forcing envelope over the whole frequency cube. It permits a local
   inverse-square pole and proves uniform slow-time convergence of the
   regulator remainder under that envelope.
+- `live_coupled_link_energy_balance` gives an exact carrier-adjusted
+  error-energy balance for both live fields. Its C19 bond flux cancels
+  upon summation when it is summable. The free quadratic energy controls
+  both carrier-adjusted increments and spatial energy down to zero momentum.
+- `leading_reciprocal_centered_work` identifies the potential that accounts
+  for the leading onsite work exchanged by Ψ and χ. Its centered increment
+  leaves explicit reference variation and a cubic temporal remainder.
 
 **The nonlinear convergence proof remains open.** The full-frequency
 propagation estimates are proved. The remaining task is deriving their

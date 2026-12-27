@@ -52,3 +52,9 @@ run_cmd do
 #print axioms C19SchrodingerPoisson.live_density_error_of_force_variation
 #print axioms C19SchrodingerPoisson.infrared_envelope_tends_to_zero
 #print axioms C19SchrodingerPoisson.poisson_prepared_regulator_integrable_source
+#print axioms C19SchrodingerPoisson.total_pair_flux_zero
+#print axioms C19SchrodingerPoisson.rotating_test_centered_alignment
+#print axioms C19SchrodingerPoisson.live_coupled_link_energy_balance
+#print axioms C19SchrodingerPoisson.native_modal_link_energy_coercive
+#print axioms C19SchrodingerPoisson.matter_source_interaction_split
+#print axioms C19SchrodingerPoisson.leading_reciprocal_centered_work

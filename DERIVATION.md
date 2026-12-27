@@ -135,3 +135,30 @@ integrable input envelope of size `h² ε⁶`. This allows an
 inverse-square low-frequency pole on bounded frequency regions.
 The remaining dynamical proof must produce that envelope and bound
 the carrier force variation from the live initial-value problem.
+
+## Carrier-adjusted work of the coupled error
+
+`live_coupled_link_energy_balance` uses the exact massive rest carrier
+for Ψ and the unit carrier for χ. Its energy uses the squared time
+increment after removing the carrier and a pairing of spatial bond
+differences from adjacent layers. The change in this energy equals the
+two C19 boundary fluxes plus the work of the actual Ψ and χ error inputs.
+Each work direction is a sum of adjacent carrier-adjusted increments.
+Reverse directed bonds cancel globally when the bond flux is summable.
+For `h ≤ 1/32`, the free modal energy controls both the adjusted increment
+and the spatial energy uniformly on the native frequency cube.
+
+Writing `b = χ − 19`, the leading matter source is
+`−38 Re(b) Ψ` and the leading regulator source is `−19 |Ψ|²`. The
+exact matter and regulator splits retain every higher-order and bond term.
+For reference values `a,b` and errors `u,v`, the relative leading onsite
+potential is `19[(Re(b) + Re(v))|u|² + 2 Re(v) Re(conj(a)u)]`.
+Its symmetric finite increment pairs the increments of `u,v` with
+minus the corresponding leading force differences, plus two terms from
+reference variation and an explicit cubic term in the increments.
+Aligning both Ψ endpoints to the middle layer bounds the resulting
+work-direction discrepancy by `19h` times the sum of their adjusted
+increments. Matching the force evaluated at the segment center to the
+force at the native middle layer still requires a bound. A closed slow-time estimate
+also needs coercivity of the complete relative energy on localized
+initial data and control of the remaining nonlinear work.

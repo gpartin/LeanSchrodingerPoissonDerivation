@@ -49,5 +49,14 @@ the resulting χ remainder changes Ψ over the same time interval.
 A LeanPool submission claiming nonlinear convergence still requires
 that source estimate, a closed matter stability bound, and an owner audit.
 
+The carrier-adjusted work balance is exact for the native two-row
+history. Free modal coercivity supplies no bound on the nonlinear
+source norms by itself. The centered onsite identity accounts for the
+leading reciprocal forces on a symmetric segment. It leaves reference
+variation, a cubic increment and the task of matching the segment to
+the carrier-adjusted work at native time layers. Spatial summability
+and uniform bounds for those terms and the remaining bond work have
+yet to be derived from the proposed localized preparations.
+
 No action, stencil, or parameter was changed. No `sorry`, custom axiom, or
 simulation is used in the compiled owner chain.
