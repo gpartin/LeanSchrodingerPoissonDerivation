@@ -8,3 +8,4 @@ import LeanSchrodingerPoissonDerivation.SlowHistory
 import LeanSchrodingerPoissonDerivation.Adiabatic
 import LeanSchrodingerPoissonDerivation.ChargePoisson
 import LeanSchrodingerPoissonDerivation.ReciprocalWork
+import LeanSchrodingerPoissonDerivation.SpatialWork

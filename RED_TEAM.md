@@ -58,5 +58,12 @@ the carrier-adjusted work at native time layers. Spatial summability
 and uniform bounds for those terms and the remaining bond work have
 yet to be derived from the proposed localized preparations.
 
+The spatial Sobolev theorem and the exact propagation of far-field
+decay remove the need to assume square summability of the χ deviation
+itself. The accumulated reference-variation estimate still assumes
+uniform spatial caps on the errors. It does not bound the full
+nonlinear work from the two initial layers. The cubic onsite work and
+the remaining native bond work must enter the same stability argument.
+
 No action, stencil, or parameter was changed. No `sorry`, custom axiom, or
 simulation is used in the compiled owner chain.

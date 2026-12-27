@@ -52,6 +52,13 @@ Lean research on the Schrödinger–Poisson scaling of the pinned C19 native
 - `leading_reciprocal_centered_work` identifies the potential that accounts
   for the leading onsite work exchanged by Ψ and χ. Its centered increment
   leaves explicit reference variation and a cubic temporal remainder.
+- `native_sobolev_sixth` controls the sixth-power sum of a decaying
+  complex regulator deviation by its native C19 bond energy. The quiet
+  far-field values follow from the two initial layers for every native
+  layer by `live_quiet_far_field`.
+- `live_reference_segment_work` bounds the accumulated reference
+  variation in the leading onsite interaction of one live history over
+  the full slow-time interval, under explicit spatial energy caps.
 
 **The nonlinear convergence proof remains open.** The full-frequency
 propagation estimates are proved. The remaining task is deriving their

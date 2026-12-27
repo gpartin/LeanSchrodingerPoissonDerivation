@@ -162,3 +162,31 @@ increments. Matching the force evaluated at the segment center to the
 force at the native middle layer still requires a bound. A closed slow-time estimate
 also needs coercivity of the complete relative energy on localized
 initial data and control of the remaining nonlinear work.
+
+## Spatial control and accumulated reference work
+
+The three positive C19 face directions give a box-size-independent
+discrete Sobolev estimate. A field that tends to zero at infinity and
+has finite directed C19 bond energy has a finite sixth-power sum bounded
+by 512 times the cube of that energy. The proof cuts off small
+amplitudes and then removes the cutoff, which allows a regulator tail
+with finite bond energy and divergent squared-amplitude sum.
+`live_quiet_far_field` derives `Ψ → 0` and `χ → 19` at each finite
+native layer from those limits on the initial two layers.
+
+The leading relative onsite work contains products with spatial
+exponents 3 for the reference matter, 2 for the matter error, and 6 for
+the regulator error. The native bond energy supplies the last factor.
+`native_relative_onsite_absorption` specifies a smallness range where
+the leading potential is dominated by the scaled matter norm and χ
+bond energy. `live_reference_segment_work` bounds the sum of both
+absolute reference-variation terms on the actual phase-aligned
+symmetric segments of one freely evolving history. If the matter
+error has squared-amplitude norm bounded by `(K/ε)²` and the regulator
+error has bond energy bounded by `K²` on those segments, then the
+accumulated reference work is at most `T (19 B + 152 A) K²`, where
+`T ≥ N h ε²`, the reference χ half change has supremum at most
+`h ε⁴ B`, and the reference Ψ half change has ℓ³ norm at most
+`h ε³ A`. These are spatial caps on the stated interval. The remaining
+work estimate must derive the caps for the live errors from the initial
+layers and control the cubic increment, force centering, and bond terms.
