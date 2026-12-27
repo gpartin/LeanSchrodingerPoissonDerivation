@@ -23,6 +23,8 @@ that a freely evolved, localized native Ψ–χ history converges to a coupled
 Schrödinger–Poisson solution over slow time. In particular, a bound uniform
 over the regulator's zero and arbitrarily small spatial frequencies, with
 well-prepared initial data and the coupled matter feedback, is still needed.
+The prepared infinite-lattice comparison has Ψ decaying to zero far away;
+it does not model an occupied CMB-like ambient state.
 The separately proved gravity point-source preparation is used only as a
 Green-function comparison; it is not identified with the evolving matter
 packet.
