@@ -1,0 +1,342 @@
+/-
+Copyright (c) 2026 G. D. Partin. All rights reserved.
+Released under MIT license as described in the file LICENSE.
+Authors: G. D. Partin
+-/
+import LeanSchrodingerPoissonDerivation.ChoquardWeightedProfile
+import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+
+/-! # Stationary virial identity for the verified standing profile -/
+
+namespace C19SchrodingerPoisson
+
+open Asymptotics Finset Filter MeasureTheory Set LeanDirac C19Core.CoarseGraining
+  Stage1Native.SharedAction
+open scoped Topology ContDiff
+noncomputable section
+
+/-- Read a radial continuum profile along the positive first coordinate axis. -/
+def virialRadial (F : MacroPoint → ℝ) (r : ℝ) : ℝ :=
+  F (Pi.single 0 r)
+
+/-- Integrated kinetic energy in native continuum units. The factor (4π) is
+the area of the unit sphere and (6/19) comes from the standing matter equation. -/
+def standingKineticEnergy (A : MacroPoint → ℝ) : ℝ :=
+  (4 * Real.pi) * (6 / 19) * ∫ r in Ioi 0, r ^ 2 * (deriv (virialRadial A) r) ^ 2
+
+/-- The self-generated binding energy, with the factor one-half for counting
+each source interaction once and the potential normalized to zero at infinity. -/
+def standingBindingEnergy (A V : MacroPoint → ℝ) : ℝ :=
+  (2 * Real.pi) * ∫ r in Ioi 0, r ^ 2 * virialRadial V r * (virialRadial A r) ^ 2
+
+private theorem radial_smooth {F : MacroPoint → ℝ} (hF : ContDiff ℝ 4 F) :
+    ContDiff ℝ 4 (virialRadial F) := by
+  unfold virialRadial
+  have h : ContDiff ℝ 4 (fun r : ℝ => (Pi.single 0 r : MacroPoint)) := by
+    rw [contDiff_pi]
+    intro j
+    by_cases hj : j = 0
+    · subst j
+      simp only [Pi.single_eq_same]
+      exact contDiff_id
+    · simpa [Pi.single_apply, hj] using (contDiff_const : ContDiff ℝ 4 (fun _ : ℝ => (0 : ℝ)))
+  exact hF.comp h
+
+private theorem axis_line {r t : ℝ} :
+    (Pi.single 0 r : MacroPoint) + t • (Pi.single 0 1 : MacroPoint) =
+      Pi.single 0 (r + t) := by
+  ext j
+  by_cases h : j = 0 <;> simp [h]
+
+private theorem radius_axis (r : ℝ) : radiusSq (Pi.single 0 r : MacroPoint) = r ^ 2 := by
+  simp [radiusSq, Pi.single_apply, ite_pow]
+
+private theorem radius_transverse (r t : ℝ) {j : Fin 3} (hj : j ≠ 0) :
+    radiusSq ((Pi.single 0 r : MacroPoint) + t • (Pi.single j 1 : MacroPoint)) =
+      r ^ 2 + t ^ 2 := by
+  unfold radiusSq
+  fin_cases j
+  · simp at hj
+  · simp [Fin.sum_univ_three, Pi.single_apply]
+  · simp [Fin.sum_univ_three, Pi.single_apply]
+
+private theorem second_axis_shift {u : ℝ → ℝ} (hu : ContDiff ℝ 2 u) (r : ℝ) :
+    iteratedDeriv 2 (fun t => u (r + t)) 0 = deriv (deriv u) r := by
+  have h : ContDiff ℝ 2 (fun t : ℝ => r + t) := contDiff_const.add contDiff_id
+  have hD : deriv (fun t : ℝ => r + t) = fun _ => 1 :=
+    funext fun t => ((hasDerivAt_id t).const_add r).deriv
+  change iteratedDeriv 2 (u ∘ (fun t : ℝ => r + t)) 0 = _
+  rw [iteratedDeriv_comp_two (hu.contDiffAt) h.contDiffAt, hD]
+  simp [show (2 : ℕ) = 1 + 1 by rfl, iteratedDeriv_succ]
+
+private theorem second_axis_transverse {u : ℝ → ℝ} (hu : ContDiff ℝ 2 u)
+    (r : ℝ) (hr : 0 < r) :
+    iteratedDeriv 2 (fun t => u (Real.sqrt (r ^ 2 + t ^ 2))) 0 = deriv u r / r := by
+  let p := fun t : ℝ => r ^ 2 + t ^ 2
+  have hp₀ : p 0 = r ^ 2 := by simp [p]
+  have hp : ContDiff ℝ 2 p := by dsimp [p]; fun_prop
+  have hpD : deriv p = fun t => 2 * t := funext fun t => by simp [p]
+  have hpDD : iteratedDeriv 2 p 0 = 2 := by
+    rw [show (2 : ℕ) = 1 + 1 by rfl, iteratedDeriv_succ, iteratedDeriv_one, hpD]
+    simp
+  have hs : ContDiffAt ℝ 2 Real.sqrt (p 0) := by
+    rw [hp₀]
+    exact Real.contDiffAt_sqrt (by positivity)
+  have hg : ContDiffAt ℝ 2 (Real.sqrt ∘ p) 0 := hs.comp _ hp.contDiffAt
+  have hgD : deriv (Real.sqrt ∘ p) 0 = 0 := by
+    have hd := (Real.hasDerivAt_sqrt (show p 0 ≠ 0 by rw [hp₀]; positivity)).comp 0
+      (hp.differentiable (by decide) (0 : ℝ)).hasDerivAt
+    rw [hd.deriv, hpD]
+    ring
+  have hgDD : iteratedDeriv 2 (Real.sqrt ∘ p) 0 = 1 / r := by
+    have hsD := (Real.hasDerivAt_sqrt (show r ^ 2 ≠ 0 by positivity)).deriv
+    rw [iteratedDeriv_comp_two hs hp.contDiffAt, hpD, hpDD, hp₀, hsD]
+    simp only [mul_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), zero_add, Real.sqrt_sq hr.le]
+    field_simp
+  change iteratedDeriv 2 (u ∘ (Real.sqrt ∘ p)) 0 = _
+  rw [iteratedDeriv_comp_two hu.contDiffAt hg, hgD, hgDD]
+  simp only [zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero, zero_add, Function.comp_apply,
+    hp₀, Real.sqrt_sq hr.le, mul_one_div]
+
+private theorem laplacian_radial_axis (f : ℝ → ℝ)
+    (hF : ContDiff ℝ 4 (radialCartesian f)) (r : ℝ) (hr : 0 < r) :
+    continuumLap (radialCartesian f) (Pi.single 0 r) =
+      deriv (deriv (virialRadial (radialCartesian f))) r +
+        2 * deriv (virialRadial (radialCartesian f)) r / r := by
+  let u := virialRadial (radialCartesian f)
+  have hu : ContDiff ℝ 2 u := (radial_smooth hF).of_le (by decide)
+  have hdiag (j : Fin 3) :
+      macroHessian (radialCartesian f) (Pi.single 0 r) j j =
+        if j = 0 then deriv (deriv u) r else deriv u r / r := by
+    change fderiv ℝ (fderiv ℝ (radialCartesian f)) (Pi.single 0 r) (Pi.single j 1)
+      (Pi.single j 1) = _
+    rw [← affine_diagonal _ _ _ (hF.of_le (by decide))]
+    by_cases hj : j = 0
+    · subst j
+      simp_rw [axis_line]
+      exact second_axis_shift hu r
+    · simp only [ite_eq_right hj]
+      have heq :
+          (fun t => radialCartesian f (Pi.single 0 r + t • Pi.single j 1)) =
+            fun t => u (Real.sqrt (r ^ 2 + t ^ 2)) := by
+        funext t
+        rw [show u (Real.sqrt (r ^ 2 + t ^ 2)) = f (r ^ 2 + t ^ 2) by
+          unfold u virialRadial radialCartesian
+          rw [radius_axis, Real.sq_sqrt (by positivity)]]
+        exact congrArg f (radius_transverse r t hj)
+      rw [heq]
+      exact second_axis_transverse hu r hr
+  simp only [continuumLap, C19Core.CoarseGraining.trace, hdiag, Fin.sum_univ_three]
+  norm_num
+  change deriv (deriv u) r + deriv u r / r + deriv u r / r = _
+  ring
+
+private def virialBoundary (u v : ℝ → ℝ) (freq r : ℝ) : ℝ :=
+  r ^ 3 * (deriv u r) ^ 2 + 3 * (r ^ 2 * u r * deriv u r) -
+    (19 / 6) * (r ^ 3 * (v r - freq) * (u r) ^ 2) +
+    r ^ 3 * (deriv v r) ^ 2 + r ^ 2 * v r * deriv v r
+
+private theorem virial_boundary_deriv (u v : ℝ → ℝ) (freq r : ℝ) (hr : 0 < r)
+    (hu : ContDiff ℝ 2 u) (hv : ContDiff ℝ 2 v)
+    (hU : deriv (deriv u) r + 2 * deriv u r / r = (19 / 6) * (v r - freq) * u r)
+    (hV : deriv (deriv v) r + 2 * deriv v r / r = (19 / 12) * (u r) ^ 2) :
+    HasDerivAt (virialBoundary u v freq)
+      (2 * (r ^ 2 * (deriv u r) ^ 2) + (19 / 12) * (r ^ 2 * v r * (u r) ^ 2)) r := by
+  have du := (hu.differentiable (by decide) r).hasDerivAt
+  have dv := (hv.differentiable (by decide) r).hasDerivAt
+  have ddu := (hu.differentiable_deriv_two r).hasDerivAt
+  have ddv := (hv.differentiable_deriv_two r).hasDerivAt
+  have dr := hasDerivAt_id r
+  have d₁ := (dr.pow 3).mul (ddu.pow 2)
+  have d₂ := (((dr.pow 2).mul du).mul ddu).const_mul 3
+  have d₃ := (((dr.pow 3).mul (dv.sub_const freq)).mul (du.pow 2)).const_mul (19 / 6)
+  have d₄ := (dr.pow 3).mul (ddv.pow 2)
+  have d₅ := ((dr.pow 2).mul dv).mul ddv
+  have h := (((d₁.add d₂).sub d₃).add d₄).add d₅
+  unfold virialBoundary
+  have hu' : deriv (deriv u) r = (19 / 6) * (v r - freq) * u r - 2 * deriv u r / r :=
+    eq_sub_of_add_eq hU
+  have hv' : deriv (deriv v) r = (19 / 12) * (u r) ^ 2 - 2 * deriv v r / r :=
+    eq_sub_of_add_eq hV
+  convert h using 1
+  · funext s
+    rfl
+  · simp only [id_eq, Pi.mul_apply, Pi.pow_apply, hu', hv']
+    field_simp [hr.ne']
+    ring
+
+private theorem axis_taxicab (r : ℝ) :
+    macroTaxicab (Pi.single 0 r : MacroPoint) = |r| := by
+  simp [macroTaxicab, Pi.single_apply, apply_ite abs]
+
+private theorem axis_deriv (F : MacroPoint → ℝ) (r : ℝ) :
+    deriv (virialRadial F) r =
+      deriv (spatialLine F (Pi.single 0 r) (0 : C19Neighbor)) 0 := by
+  have e : (fun j : Fin 3 => (c19Coord j (0 : C19Neighbor) : ℝ)) = Pi.single 0 1 := by
+    funext j
+    fin_cases j <;> norm_num [c19Coord, Pi.single_apply]
+  unfold spatialLine
+  rw [e]
+  simp_rw [axis_line, add_comm r]
+  simpa only [zero_add, virialRadial] using (deriv_comp_add_const (virialRadial F) r 0).symm
+
+private abbrev RadialOrder (f : ℝ → ℝ) (p : ℝ) : Prop :=
+  f =O[atTop] (fun r : ℝ => r ^ p)
+
+private theorem order_of_decay {f : ℝ → ℝ} {C : ℝ} (hC : 0 ≤ C) (n : ℕ)
+    (h : ∀ r, |f r| ≤ C / (1 + |r|) ^ n) :
+    RadialOrder f (-(n : ℝ)) := by
+  apply IsBigO.of_bound C
+  filter_upwards [eventually_ge_atTop (1 : ℝ)] with r hr
+  have hr₀ : 0 < r := zero_lt_one.trans_le hr
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, Real.rpow_neg hr₀.le, Real.rpow_natCast,
+    abs_of_nonneg (inv_nonneg.mpr (pow_nonneg hr₀.le _)), ← div_eq_mul_inv]
+  refine (h r).trans (div_le_div_of_nonneg_left hC (pow_pos hr₀ _) ?_)
+  rw [abs_of_pos hr₀]
+  exact pow_le_pow_left₀ hr₀.le (le_add_of_nonneg_left zero_le_one) _
+
+private theorem order_mul {f g : ℝ → ℝ} {p q : ℝ}
+    (hf : RadialOrder f p) (hg : RadialOrder g q) :
+    RadialOrder (fun r => f r * g r) (p + q) :=
+  (hf.mul hg).congr' EventuallyEq.rfl (by
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with r hr
+    exact (Real.rpow_add hr p q).symm)
+
+private theorem order_sq {f : ℝ → ℝ} {p : ℝ} (hf : RadialOrder f p) :
+    RadialOrder (fun r => (f r) ^ 2) (p + p) := by
+  simpa only [pow_two] using order_mul hf hf
+
+private theorem order_pow (n : ℕ) : RadialOrder (fun r : ℝ => r ^ n) n :=
+  (isBigO_refl (fun r : ℝ => r ^ n) atTop).congr_right fun r => (Real.rpow_natCast r n).symm
+
+private theorem order_const (c : ℝ) : RadialOrder (fun _ => c) 0 := by
+  apply IsBigO.of_bound ‖c‖
+  exact Eventually.of_forall fun r => by simp
+
+private theorem order_weaken {f : ℝ → ℝ} {p q : ℝ}
+    (hf : RadialOrder f p) (hp : p ≤ q) : RadialOrder f q := by
+  refine hf.trans (IsBigO.of_bound' ?_)
+  filter_upwards [eventually_ge_atTop (1 : ℝ)] with r hr
+  have hr₀ : 0 ≤ r := zero_le_one.trans hr
+  rw [Real.norm_of_nonneg (Real.rpow_nonneg hr₀ _),
+    Real.norm_of_nonneg (Real.rpow_nonneg hr₀ _)]
+  exact Real.rpow_le_rpow_of_exponent_le hr hp
+
+private theorem order_tendsto_zero {f : ℝ → ℝ} {p : ℝ} (hf : RadialOrder f p) (hp : p < 0) :
+    Tendsto f atTop (𝓝 0) :=
+  hf.trans_tendsto (by simpa only [neg_neg] using tendsto_rpow_neg_atTop (neg_pos.mpr hp))
+
+private theorem order_integrable {f : ℝ → ℝ} {p : ℝ} (hf : RadialOrder f p) (hp : p < -1)
+    (hc : Continuous f) : IntegrableOn f (Ioi 0) := by
+  obtain ⟨C, hC⟩ := hf.bound
+  obtain ⟨s, hs⟩ := eventually_atTop.1 hC
+  let R := max s 1
+  have hR : 0 < R := zero_lt_one.trans_le (le_max_right _ _)
+  have hTail : IntegrableOn f (Ioi R) := by
+    have hG := (integrableOn_Ioi_rpow_of_lt hp hR).norm.const_mul C
+    refine hG.mono' hc.aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr
+    simpa using hs r ((le_max_left s 1).trans hr.le)
+  have hHead : IntegrableOn f (Ioc 0 R) :=
+    (hc.continuousOn.integrableOn_compact isCompact_Icc).mono_set Ioc_subset_Icc_self
+  rw [← Ioc_union_Ioi_eq_Ioi hR.le]
+  exact hHead.union hTail
+
+private theorem virial_boundary_tendsto
+    {u v : ℝ → ℝ} (freq : ℝ) (hu : RadialOrder u (-3)) (hv : RadialOrder v (-1))
+    (hdu : RadialOrder (deriv u) (-2)) (hdv : RadialOrder (deriv v) (-2)) :
+    Tendsto (virialBoundary u v freq) atTop (𝓝 0) := by
+  have hV : RadialOrder (fun r => v r - freq) 0 :=
+    (order_weaken hv (by norm_num)).sub (order_const freq)
+  have h₁ := order_tendsto_zero (order_mul (order_pow 3) (order_sq hdu)) (by norm_num)
+  have h₂ := order_tendsto_zero
+    ((order_mul (order_mul (order_pow 2) hu) hdu).const_mul_left 3) (by norm_num)
+  have h₃ := order_tendsto_zero
+    ((order_mul (order_mul (order_pow 3) hV) (order_sq hu)).const_mul_left (19 / 6)) (by norm_num)
+  have h₄ := order_tendsto_zero (order_mul (order_pow 3) (order_sq hdv)) (by norm_num)
+  have h₅ := order_tendsto_zero (order_mul (order_mul (order_pow 2) hv) hdv) (by norm_num)
+  unfold virialBoundary
+  simpa only [add_zero, sub_zero, zero_add] using
+    (((h₁.add h₂).sub h₃).add h₄).add h₅
+
+/-- Every radial standing profile with the verified matter and regulator
+equations and their decay bounds obeys the continuum virial identity.
+Both energy integrands are integrable on the positive radius axis. -/
+theorem standing_radial_virial (f g : ℝ → ℝ) (freq C : ℝ) (hC : 0 ≤ C)
+    (H : StandingWeightedProfile (radialCartesian f) (radialCartesian g) freq C) :
+    IntegrableOn (fun r => r ^ 2 * (deriv (virialRadial (radialCartesian f)) r) ^ 2) (Ioi 0) ∧
+    IntegrableOn (fun r => r ^ 2 * virialRadial (radialCartesian g) r *
+      (virialRadial (radialCartesian f) r) ^ 2) (Ioi 0) ∧
+    2 * standingKineticEnergy (radialCartesian f) +
+      standingBindingEnergy (radialCartesian f) (radialCartesian g) = 0 := by
+  let u := virialRadial (radialCartesian f)
+  let v := virialRadial (radialCartesian g)
+  have hu := (radial_smooth H.matterSmooth).of_le (show (2 : ℕ∞ω) ≤ 4 by decide)
+  have hv := (radial_smooth H.regulatorSmooth).of_le (show (2 : ℕ∞ω) ≤ 4 by decide)
+  have hdu := hu.continuous_deriv (by decide : 1 ≤ (2 : ℕ∞ω))
+  have hdv := hv.continuous_deriv (by decide : 1 ≤ (2 : ℕ∞ω))
+  have hU : RadialOrder u (-3) := by
+    have h := order_of_decay hC 3 (f := u) (fun r => by
+      simpa only [u, virialRadial, axis_taxicab] using H.matterDecay (Pi.single 0 r))
+    simpa using h
+  have hV : RadialOrder v (-1) := by
+    have h := order_of_decay hC 1 (f := v) (fun r => by
+      simpa only [v, virialRadial, axis_taxicab, pow_one] using H.regulatorDecay (Pi.single 0 r))
+    simpa using h
+  have hD : RadialOrder (deriv u) (-2) := by
+    have h := order_of_decay hC 2 (f := deriv u) (fun r => by
+      simpa only [u, axis_deriv, axis_taxicab] using
+        H.firstMatter (Pi.single 0 r) 0 0 (by simp))
+    simpa using h
+  have hE : RadialOrder (deriv v) (-2) := by
+    have h := order_of_decay hC 2 (f := deriv v) (fun r => by
+      simpa only [v, axis_deriv, axis_taxicab] using
+        H.firstRegulator (Pi.single 0 r) 0 0 (by simp))
+    simpa using h
+  let k := fun r : ℝ => r ^ 2 * (deriv u r) ^ 2
+  let w := fun r : ℝ => r ^ 2 * v r * (u r) ^ 2
+  have hK : IntegrableOn k (Ioi 0) :=
+    order_integrable (order_mul (order_pow 2) (order_sq hD)) (by norm_num)
+      ((continuous_id.pow 2).mul (hdu.pow 2))
+  have hW : IntegrableOn w (Ioi 0) :=
+    order_integrable (order_mul (order_mul (order_pow 2) hV) (order_sq hU)) (by norm_num)
+      (((continuous_id.pow 2).mul hv.continuous).mul (hu.continuous.pow 2))
+  have hCont : Continuous (virialBoundary u v freq) := by
+    unfold virialBoundary
+    fun_prop (disch := assumption)
+  have hAt (r : ℝ) (hr : r ∈ Ioi (0 : ℝ)) :
+      HasDerivAt (virialBoundary u v freq) (2 * k r + (19 / 12) * w r) r := by
+    have h₁ := H.matterEq (Pi.single 0 r)
+    have h₂ := H.regulatorEq (Pi.single 0 r)
+    rw [laplacian_radial_axis f H.matterSmooth r hr] at h₁
+    rw [laplacian_radial_axis g H.regulatorSmooth r hr] at h₂
+    change 12 * (deriv (deriv u) r + 2 * deriv u r / r) -
+      38 * v r * u r + 38 * freq * u r = 0 at h₁
+    change 12 * (deriv (deriv v) r + 2 * deriv v r / r) - 19 * (u r) ^ 2 = 0 at h₂
+    exact virial_boundary_deriv u v freq r hr hu hv (by linarith only [h₁]) (by linarith only [h₂])
+  have hSum := integral_Ioi_of_hasDerivAt_of_tendsto hCont.continuousWithinAt hAt
+    ((hK.const_mul 2).add (hW.const_mul (19 / 12))) (virial_boundary_tendsto freq hU hV hD hE)
+  have hZero : virialBoundary u v freq 0 = 0 := by simp [virialBoundary]
+  rw [hZero, sub_zero, integral_add (hK.const_mul 2) (hW.const_mul (19 / 12)),
+    integral_const_mul, integral_const_mul] at hSum
+  refine ⟨hK, hW, ?_⟩
+  change 2 * ((4 * Real.pi) * (6 / 19) * (∫ r in Ioi 0, k r)) +
+    (2 * Real.pi) * (∫ r in Ioi 0, w r) = 0
+  calc
+    _ = (4 * Real.pi) * (6 / 19) *
+        (2 * (∫ r in Ioi 0, k r) + (19 / 12) * (∫ r in Ioi 0, w r)) := by ring
+    _ = 0 := by rw [hSum, mul_zero]
+
+/-- The virial identity on the very same Choquard profile used in
+`choquard_live_slow_time_convergence`. The parameters come from that
+witness and no separate profile is selected. -/
+theorem choquard_standing_virial {a t₀ L C : ℝ} (hC : 0 ≤ C)
+    (H : StandingWeightedProfile (choquardMatterProfile a t₀)
+      (choquardRegulatorProfile a t₀ L) (choquardFrequency L) C) :
+    2 * standingKineticEnergy (choquardMatterProfile a t₀) +
+      standingBindingEnergy (choquardMatterProfile a t₀) (choquardRegulatorProfile a t₀ L) = 0 :=
+  (standing_radial_virial _ _ _ C hC H).2.2
+
+end
+end C19SchrodingerPoisson

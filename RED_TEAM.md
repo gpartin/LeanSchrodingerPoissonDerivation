@@ -118,3 +118,29 @@ This witness supplies small-data existence for each finite window. Its
 amplitude can tend to zero faster than `ε²` as the window grows. Uniform
 bounds for redistributed source charge at the intended matter scale
 remain open for general time-dependent references.
+
+## Stationary virial identity
+
+The stationary equations fix the kinetic coefficient at `6/19` and the
+Poisson source coefficient at `19/12`. The virial proof uses the signed
+potential normalized at infinity, with one-half of its density pairing
+counted as binding energy. An independent coefficient check is that
+Poisson-preserving dilation at fixed continuum mass scales the kinetic
+energy with exponent two and the binding energy with exponent one.
+
+The Lean proof derives the radial Laplacians from the Cartesian equations,
+including both transverse second derivatives and the factor `2/r`.
+The positive-radius calculation keeps all terms before applying the
+half-line fundamental theorem of calculus. The endpoint at zero is handled
+by smoothness and explicit powers of the radius. The infinity endpoint and
+integrability of each signed energy integrand follow from the profile's
+proved decay. This prevents a zero from Lean's integral convention on a
+nonintegrable function. The axiom audit instantiates the theorem with the
+profile from the live convergence result.
+
+The energy equality concerns the standing continuum profile. A corresponding
+identity or globally integrated energy limit for finite-spacing histories
+would require a separate argument.
+
+For the classical Choquard Pohožaev identity, see [Moroz and Van Schaftingen,
+Groundstates of nonlinear Choquard equations, Proposition 3.1](https://arxiv.org/abs/1205.6286).

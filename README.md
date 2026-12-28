@@ -129,6 +129,16 @@ compares the centered phase directly with the continuum phase.
 See `choquard_live_slow_time_convergence` and
 `standing_uniform_error_tends_to_zero`.
 
+The same standing profile satisfies the **stationary virial identity**
+`2K + W = 0` in native continuum units. Here `K` is the gradient energy
+of the matter envelope with coefficient `6/19`, and `W` is half the
+integral of the self-consistent potential times the matter density.
+`standing_radial_virial` proves both integrals exist and
+`choquard_standing_virial` applies the identity to the standing
+Choquard witness. The audit instantiates it using the actual witness
+returned by `choquard_live_slow_time_convergence`.
+See [StationaryVirial.lean](LeanSchrodingerPoissonDerivation/StationaryVirial.lean).
+
 The prepared infinite-lattice comparison has Ψ decaying to zero far away;
 it does not model an occupied CMB-like ambient state.
 The separately proved gravity point-source preparation is used only as a

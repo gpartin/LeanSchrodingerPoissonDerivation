@@ -122,7 +122,7 @@ theorem radial_cartesian_line_jets (U : ℝ → ℝ)
 
 -- This is the coordinate specialization of the private C19Core
 -- affine-line second derivative calculation in LongWaveEquations.
-private theorem affine_diagonal (f : MacroPoint → ℝ) (x v : MacroPoint)
+theorem affine_diagonal (f : MacroPoint → ℝ) (x v : MacroPoint)
     (hf : ContDiff ℝ 2 f) :
     iteratedDeriv 2 (fun t : ℝ => f (x+t • v)) 0 = fderiv ℝ (fderiv ℝ f) x v v := by
   have hline (s : ℝ) : HasDerivAt (fun a : ℝ => x+a • v) v s := by
