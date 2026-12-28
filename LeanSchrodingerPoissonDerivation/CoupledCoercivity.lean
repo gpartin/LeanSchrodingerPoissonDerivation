@@ -67,7 +67,8 @@ private theorem l2_next_bound (z : ℂ) (hz : ‖z‖ = 1) (a b : Profile CubicS
   have ht := Summable.tsum_le_tsum hb hs hg
   rwa [tsum_mul_left, ha.tsum_add hd] at ht
 
-private theorem bond_next_bound (a b : Profile CubicSite)
+/-- Square-summable time increments propagate finite spatial bond energy. -/
+theorem bond_next_bound (a b : Profile CubicSite)
     (ha : Summable (fun i => bondPair infiniteC19 a a i))
     (hd : Summable (fun i => ‖b i-a i‖^2)) :
     Summable (fun i => bondPair infiniteC19 b b i) ∧
