@@ -21,7 +21,10 @@ set_option maxHeartbeats 1200000 in
     on each fixed slow-time interval. The two native fields evolve from the
     prepared pair, at every site and for all compatible small time steps. -/
 theorem choquard_live_slow_time_convergence :
-    ∃ a > 0, ∃ t₀ : ℝ, ∃ L > 1, ∃ b : ℝ, 0 < b ∧ b ≤ 1 ∧
+    ∃ a > 0, ∃ t₀ : ℝ, ∃ L > 1, ∃ profileBound ≥ 0,
+      StandingWeightedProfile (choquardMatterProfile a t₀) (choquardRegulatorProfile a t₀ L)
+        (choquardFrequency L) profileBound ∧
+      ∃ b : ℝ, 0 < b ∧ b ≤ 1 ∧
       ∀ T : ℝ, 0 ≤ T →
         ∃ C > 0, ∃ eta > 0,
           ∀ t h : ℝ, 0 < t → t ≤ eta → 0 < h → h ≤ 1/32 → h ≤ t^2 →
@@ -54,7 +57,7 @@ theorem choquard_live_slow_time_convergence :
   have hK : 0 < K := by positivity
   have hKD : D ≤ K := by dsimp only [K]; linarith only [sq_nonneg A]
   have hKA : A^2/2 ≤ K := by dsimp only [K]; linarith only [sq_nonneg A,hD]
-  refine ⟨a,ha,t₀,L,hL,b,hb,hb₁,fun T _ => ?_⟩
+  refine ⟨a,ha,t₀,L,hL,X,hX,H,b,hb,hb₁,fun T _ => ?_⟩
   let gain := Real.exp (standingWorkRate A*T)
   let q := K*gain
   have hq : 0 < q := mul_pos hK (Real.exp_pos _)
@@ -124,7 +127,6 @@ theorem choquard_live_slow_time_convergence :
     dsimp only [m]
     rw [mul_pow]
     field_simp [ht.ne']
-    <;> ring
   refine ⟨hP0,fun n hn i => ?_⟩
   have hOut := standing_live_scaled_rate h t (carrierStep h) w (carrierFrequency h)
     (carrier_exact h hCarrier) (standing_root_laws h k hRoot).1 hh hh₁ ht ht₁ hht hre him

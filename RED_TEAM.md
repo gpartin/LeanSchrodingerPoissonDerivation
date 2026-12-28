@@ -16,6 +16,8 @@ the full native update. Lean derives the live error bound uniformly in
 site and on each prescribed finite slow interval, with the exact
 continuum phase comparison for matter. The constants specifying the nonzero
 profile and its dilation are chosen before the time horizon and refinement.
+The convergence statement explicitly certifies the continuum equations and
+weighted bounds for the same profile that seeds the native history.
 `standing_live_native_history` identifies every layer with the full native
 centered recurrence, including the regulator force. The continuum witness is a
 standing state in the action's polarized sector. Operational clock and
