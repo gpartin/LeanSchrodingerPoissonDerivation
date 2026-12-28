@@ -1,0 +1,564 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{xcolor,hyperref}
+\definecolor{labblue}{HTML}{214761}
+\definecolor{labteal}{HTML}{2D6F73}
+\hypersetup{colorlinks=true,linkcolor=labblue,citecolor=labteal,urlcolor=labteal,
+  pdftitle={Standing Schrodinger-Poisson Convergence from a Reciprocal C19 Lattice Action},
+  pdfauthor={Greg D. Partin}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\code}[1]{\texttt{\small #1}}\setlength{\emergencystretch}{4em}
+\newcommand{\st}{\mathcal S}
+\newtheorem{theorem}{Theorem}
+\title{\bfseries Standing Schr\"odinger--Poisson Convergence from a Reciprocal C19 Lattice Action\\[0.4em]
+\large A nonzero localized continuum profile and joint uniform slow-time tracking in Lean 4}
+\author{Greg D. Partin\\\small Emergent Physics Lab, Los Angeles, California, USA\\
+\small \href{https://orcid.org/0009-0004-0327-6528}{ORCID 0009-0004-0327-6528}}
+\date{December 28, 2026 \quad Version 1.0}
+\begin{document}
+\maketitle
+\begin{abstract}
+We formalize in Lean 4 a standing Schr\"odinger--Poisson limit of the
+exact centered update of a reciprocal two-field cubic-lattice action.
+The continuum reference is constructed by radial shooting, rather than
+assumed as an existence axiom. One fixed nonzero weighted localized profile
+satisfies the two stationary continuum equations, with an explicit positive
+rescaled central matter norm. At every sufficiently fine compatible mesh
+and time step, only two initial layers are prepared; both complex fields
+then follow the full native centered recurrence on the infinite lattice.
+A joint carrier-adjusted energy estimate controls both nonlinear force
+remainders, including regulator feedback and the Coulomb tail of the
+reference, without requiring its displacement to be square summable.
+After division by the weak matter scale $\varepsilon^2$, the errors
+against the centered standing comparison are uniformly
+$O(\sqrt{\varepsilon})$ across all sites and any prescribed finite
+slow-time interval. The demodulated matter phase converges to its continuum
+standing phase; a separate theorem proves vanishing of the combined bound.
+The result concerns a single selected profile in a polarized invariant
+sector, not general evolving Schr\"odinger--Poisson data, a stable particle
+or a physically calibrated gravity law. The exact owner source and accepted
+LeanPool project are identified for independent checking.
+\end{abstract}
+\noindent\textbf{Keywords:} Lean 4; formal verification; C19 lattice;
+Schr\"odinger--Poisson; Choquard equation; discrete continuum limit;
+nonlinear stability; slow time.
+
+\section{Question and contribution}
+The stationary Schr\"odinger--Newton or Choquard problem has a substantial
+analytic literature, including radial shooting constructions
+\cite{Choquard} and existence and decay results
+\cite{Moroz}. Related nonrelativistic limits of continuum
+coupled wave systems have also been established \cite{Bechouche}.
+The question here is different: can one specific two-field lattice action
+with fixed parameters produce both the standing matter equation and its
+self-consistent Poisson source as a controlled joint limit of one freely
+evolving native history? A local Taylor residual, a Green-function
+construction with prescribed matter, or convergence of a linearized
+free field is not sufficient to settle that question.
+
+This paper is an exposition of the checked formalization rather than a
+claim to discover the Schr\"odinger--Poisson system. The proof combines a
+localized continuum existence argument, exact scalar reductions of both
+native force rows, weighted infinite-lattice consistency, nonlinear
+propagation on the slow time scale, and an exact centered phase readout.
+The same continuum profile supplies every step of the final certificate.
+The quantifier order is important: the radial shooting amplitude,
+profile and nonzero dilation are chosen before the time horizon and
+the mesh. They are not retuned to a vanishing rescaled amplitude as the
+window grows.
+
+\section{Shared two-field action}
+At each site $i\in\Z^3$, let $\Psi_i,\chi_i\in\C^3$. The C19 stencil
+contains the center and eighteen noncentral neighbors: six faces of
+weight 2, and twelve edges of weight 1. The center cancels in
+differences. Write $v$ for a noncentral neighbor displacement, $w_v$ for
+its weight, and define
+\begin{align}
+ (Lf)_i&=\sum_v w_v(f_i-f_{i+v}), \qquad
+ \st=-2L,\nonumber\\
+ \rho_{\Psi,i}&=\norm{\Psi_i}^2,\quad
+ \rho_{\chi,i}=\norm{\chi_i}^2,\quad
+ W_i=\chi_i\times\Psi_i,\nonumber\\
+ G_i&=(LW)_i,\quad H_i=(L\chi)_i.
+\label{eq:local}
+\end{align}
+The V3.7 (FlatV37, Paper 45 V40.5) action used by the owner proof has
+$\chi_0=19$, $\kappa=19$ and equal kinetic weight $B=1$ \cite{Core}.
+Its kinetic and potential expressions in directed-bond convention are
+\begin{align}
+ K_{\rm kin}&=\frac12\sum_i(\norm{\dot\Psi_i}^2+\norm{\dot\chi_i}^2),\nonumber\\
+ U&=\sum_i\left[
+ \frac{(\rho_{\chi,i}-361)^6}{4\,19^8}
+ +\frac12\rho_{\chi,i}\rho_{\Psi,i}
+ +\frac14\rho_{\Psi,i}^2\right]\nonumber\\
+ &\quad+\sum_{i,v}\frac{w_v}{2\,19^2}
+       \norm{W_{i+v}-W_i}^2
+ +\frac12\sum_{i,v}w_v\norm{\chi_{i+v}-\chi_i}^2.
+\label{eq:action}
+\end{align}
+These expressions specify the local variational force; the infinite
+lattice convergence proof uses the imported pointwise centered recurrence
+and justified relative-energy sums, not an assumption of finite
+unrenormalized total action for arbitrary infinite configurations. The
+complete acceleration rows are
+\begin{align}
+ F_{\Psi,i}&=-(\rho_{\Psi,i}+\rho_{\chi,i})\Psi_i
+       -\frac{2}{361}(G_i\times\overline{\chi_i}),\nonumber\\
+ F_{\chi,i}&=-\left[\rho_{\Psi,i}
+       +\frac{3(\rho_{\chi,i}-361)^5}{19^8}\right]\chi_i
+       -\frac{2}{361}(\overline{\Psi_i}\times G_i)-2H_i.
+\label{eq:force}
+\end{align}
+With $q=(\Psi,\chi)$ the update at native step $h$ is
+\begin{equation}
+ q^{n+2}=2q^{n+1}-q^n+h^2F(q^{n+1}).
+\label{eq:recurrence}
+\end{equation}
+Neither a Poisson solution nor a separate envelope equation is inserted
+into \eqref{eq:recurrence}.
+
+The polarized sector uses transverse matter and axial regulator with
+unused components zero. The owner theorem \code{native\_step}
+identifies its two complex scalar profiles $p_i,c_i$ with the
+unrestricted native step; \code{standing\_live\_native\_history}
+identifies every layer of the infinite history with that same recurrence.
+In scalar notation let $g(y)=3(y-361)^5/19^8$. Their exact force laws are
+\begin{align}
+ F_p(p,c)_i&=-(|p_i|^2+|c_i|^2)p_i
+     +\frac{\overline{c_i}}{361}\st(cp)_i,\nonumber\\
+ F_c(p,c)_i&=-(|p_i|^2+g(|c_i|^2))c_i
+     +\st c_i+\frac{\overline{p_i}}{361}\st(cp)_i .
+\label{eq:scalar}
+\end{align}
+The reference regulator is real but the live axial regulator is
+complex. The second equation is not solved statically after launch.
+The exact identities \code{psiForce\_explicit} and
+\code{chiForce\_explicit} retain the full product stencil and
+reciprocal force.
+
+\section{Weak scaling and stationary equations}
+Set $\varepsilon>0$, $e=\varepsilon^2$, $X=\varepsilon i$ and slow
+coordinate time $\tau=e n h$. For a sampled envelope $A$ and real
+regulator shift $V$, use $p=eA$, $c=19+eV$. The stencil second
+moment satisfies $\sum_v w_v v_av_b=12\delta_{ab}$; thus for
+smooth samples
+$\st f=12\varepsilon^2\Delta f+O(\varepsilon^4)$
+under the supplied local Taylor bounds. The fourth-order remainder
+is retained in the proof.
+
+Let $K=\st A/e$, $P=\st(VA)/e$, and $U_s=\st V/e$
+at the sampling site. The exact weak force expansions are
+\begin{align}
+ F_p(eA,19+eV)&=-361eA+e^2(K-38VA)+e^3R_p,\nonumber\\
+ F_c(eA,19+eV)&=e^2(U_s-19|A|^2)+e^3R_c,\label{eq:expansion}\\
+ R_p&=\frac{VK}{19}+\frac{(19+eV)P}{361}
+           -(V^2+|A|^2)A,\nonumber\\
+ R_c&=-|A|^2V+\frac{\overline A(19K+eP)}{361}
+   -\frac{3e^2(38V+eV^2)^5(19+eV)}{19^8}.\nonumber
+\end{align}
+The full tails, including the flat well, are present in
+\code{psi\_force\_expansion} and \code{chi\_force\_expansion}.
+At leading order after removing the exact discrete rest phase, the
+matter residual is that of
+\begin{equation}
+ \ii\,\partial_\tau A=-\frac6{19}\Delta A+VA,
+ \qquad \Delta V=\frac{19}{12}|A|^2.
+\label{eq:SP}
+\end{equation}
+The theorem \code{joint\_residual\_bounds} supplies joint consistency
+under explicit spatial and temporal sampling hypotheses. It is a
+local comparison estimate, not in itself a general convergence theorem.
+
+For $A(\tau,X)=\exp(-\ii\lambda\tau)A_0(X)$, $V=V(X)$ and $A_0$
+real, the stationary equations read
+\begin{equation}
+ 12\Delta A_0-38VA_0+38\lambda A_0=0,\qquad
+ 12\Delta V-19A_0^2=0.
+\label{eq:stationary}
+\end{equation}
+The matter density appearing in the regulator row comes from the same
+profile as the matter equation. We now require actual localized continuum
+data meeting \eqref{eq:stationary}, rather than treating smoothness and
+decay as assumptions of the headline result.
+
+\section{Constructing the localized standing comparison}
+The proof follows the radial shooting normalization of Choquard, Stubbe
+and Vuffray \cite{Choquard}. Let $u(r),w(r)$ be the radial profiles
+with central values $u(0)=a$, $w(0)=0$, and regular origin data.
+They obey
+\begin{equation}
+ u''+\frac2r u'=(w-1)u,\qquad
+ w''+\frac2r w'=u^2,\qquad r>0.
+\label{eq:shoot}
+\end{equation}
+The construction uses a convergent even origin series in $s=r^2$,
+where the differential operator is $4s\,\mathrm d^2/\mathrm ds^2+
+6\,\mathrm d/\mathrm ds$. The coefficient recurrence advances from
+$(a,0)$ with denominator $(n+1)(4n+6)$. The same local germ extends
+by a logarithmic-radius flow for $(r,u,ru',w,rw')$.
+Continuation, uniqueness and joint continuous dependence are verified
+in these coordinates.
+
+The selection distinguishes strict first zeros of matter from strict
+first turns of its slope while matter remains positive. Low and high
+central amplitudes supply the distinct exit classes (the sufficient
+large-amplitude comparison threshold in the normalized equations is
+500). Origin-series and flow dependence make those classes open,
+while the defining first exits make them disjoint. Connectedness yields
+a shot with neither exit. The continuation and exterior estimates
+give a finite potential limit $\ell>1$, an exponentially bounded matter
+tail and an exterior Coulomb bound on $\ell-w(r)$. The squared-radius
+construction gives regular Cartesian derivatives across $r=0$.
+
+The actual weighted witness is expressed in shooting coordinates:
+\begin{align}
+ A_0(X)&=\frac{6\sqrt2}{19}\,u(|X|),\nonumber\\
+ V_0(X)&=\frac6{19}\bigl(w(|X|)-\ell\bigr),\nonumber\\
+ \lambda_0&=-\frac6{19}(\ell-1).
+\label{eq:profile}
+\end{align}
+Substitution of \eqref{eq:shoot} yields exact cancellation in
+\eqref{eq:stationary}. The same coefficient relation follows from
+the normalized system $-\Delta Q+Q=V_QQ$,
+$-\Delta V_Q=Q^2$ after scaling, checked in
+\code{choquard\_standing\_coefficients}.
+
+The theorem \code{choquard\_weighted\_standing\_profile} constructs
+one profile of \eqref{eq:profile} with $a>0$ and a finite common
+weight bound $M\ge0$. The \code{StandingWeightedProfile}
+certificate includes $C^4$ regularity of both profiles, the two
+global Cartesian equations, decay
+\begin{equation}
+ |A_0(X)|\le \frac{M}{(1+|X|_1)^3},\qquad
+ |V_0(X)|\le \frac{M}{1+|X|_1},
+\end{equation}
+and the corresponding weighted bounds on
+$\Delta A_0$, $\Delta(V_0A_0)$, first directional derivatives of
+both profiles, and fourth derivatives of $A_0,V_0,V_0A_0$.
+The first derivatives are controlled by $(1+|X|_1)^{-2}$ and the
+Laplacian and fourth-derivative bounds by $(1+|X|_1)^{-3}$,
+including the required local line segments in stencil directions.
+The central amplitude is
+\begin{equation}
+ A_0(0)=\frac{6\sqrt2}{19}\,a>0 .
+\label{eq:central}
+\end{equation}
+The positive central value and weighted localization are the
+nonvanishing claims used here. We do not assert a separate
+pointwise positivity, uniqueness or variational ground-state
+minimality theorem for the continuum comparison.
+
+\section{Exact standing preparation and joint residuals}
+Let $b\in(0,1]$ be one fixed dilation parameter, and denote the
+small scalar parameter in the Lean main theorem by $t>0$
+(distinct from time). Then $\varepsilon=t^2$, $m=bt$ and the
+fixed continuum spatial dilation is $b^2$. Define
+\begin{align}
+ p_i&=m^4A_0(m^2 i),&
+ c_i&=19+m^4V_0(m^2 i),\nonumber\\
+ k&=361+38m^4\lambda_0,&
+ \omega&=b^4\lambda_0.
+\label{eq:sampling}
+\end{align}
+Equivalently the rescaled continuum profiles at $X=t^2i$ are
+$b^4A_0(b^2X)$ and $b^4V_0(b^2X)$ with frequency $\omega$.
+The stationary system is invariant under this simultaneous rescaling.
+The central sample norm divided by $t^4$ is the positive constant
+$(6\sqrt2/19)b^4a$ independent of refinement.
+
+The exact centered oscillator root of squared frequency $k$ is
+\begin{equation}
+ r_h(k)=1-\frac{h^2 k}{2}
+       -\ii h\sqrt{k(1-h^2 k/4)} .
+\label{eq:root}
+\end{equation}
+In the admitted parameter range the roots at $k$ and at $361$ have
+unit modulus. Write $w_h=r_h(k)$, $z_h=r_h(361)$ and take
+the reference layers $Q_{\rm ref}^n=(w_h^n p,c)$. Let
+$Q_{\rm live}^0=Q_{\rm ref}^0$ and
+$Q_{\rm live}^1=Q_{\rm ref}^1$.
+All later live layers use both scalar rows of \eqref{eq:scalar}
+and \eqref{eq:recurrence}. The exact identities
+\code{standing\_live\_initial\_layers} and
+\code{standing\_live\_native\_history} enforce that distinction.
+
+For the centered comparison defect after division by $h^2$,
+the phase identity $w_h+\overline{w_h}=2-h^2k$ eliminates
+the temporal discretization error of the comparison carrier.
+The matter row is the spatial residual $-kp-F_p(p,c)$ times
+$w_h^{n+1}$, and the regulator row is $-F_c(p,c)$, independent
+of $n$. These are exact \code{standing\_normalized\_defects};
+both nonlinear forces are evaluated at the same samples.
+The stationary equations remove the leading residual, leaving
+the fourth-order stencil error and tails in \eqref{eq:expansion}.
+Under the weighted certificate, the pointwise normalized defects
+are bounded by order $\varepsilon^6$ times a spatially decaying
+envelope.
+
+\section{Weighted norms and live nonlinear propagation}
+A pointwise Taylor bound does not give a whole-lattice square-sum
+estimate. A localized profile at $X=\varepsilon i$ occupies a
+volume of order $\varepsilon^{-3}$ in site coordinates.
+The weighted summation theorem converts the order $\varepsilon^6$
+pointwise residual to order $\varepsilon^{9/2}$ in the
+lattice $\ell^2$ norm, by finite-subset estimates uniform over
+the whole lattice. The weighted reference theorem controls both
+normalized defects, with constants fixed before the slow horizon.
+
+The regulator shift has Coulomb-type decay, so an $\ell^2$ bound
+on the displacement itself is neither imposed nor inferred.
+Instead the lattice bond energy controls the sixth-power norm:
+for a decaying field, the sum of its sixth powers is bounded by
+512 times the cube of its directed C19 bond energy. The proof uses
+the three positive face directions and removes an amplitude cutoff.
+The quiet far field of the two initial layers propagates to each
+finite native layer. Bond differences, the matter $\ell^2,\ell^3$
+norms and the regulator $\ell^6$ norm suffice for the coupled force
+and work estimates.
+
+The carrier-adjusted link energy uses time increments after removing
+the rest carrier for matter and adjacent-layer spatial bond pairings.
+The relative energy adds both link energies, a phase-normalized relative
+matter charge with coefficient $4\varepsilon^2$, and the leading
+reciprocal onsite contribution at the endpoints.
+For $0<h\le1/32$ in the admitted weak-field range, coercivity controls
+both adjusted increments, both bond energies and the scaled matter norm.
+The leading onsite work accounts for both reciprocal forces, leaving
+explicit reference variation, carrier alignment and force-centering terms,
+higher onsite terms and the relative charge input. Infinite-lattice
+summation by parts cancels directed fluxes once summability is
+established via bond and work-direction norms.
+
+\code{slow\_step\_feedback\_bound} bounds the remaining work using
+actual live inputs, including the full flat-well and exterior-area
+corrections. \code{incoming\_energy\_controls\_middle} and
+\code{live\_outgoing\_from\_reference} derive next-layer bounds
+from an incoming admissible link and reference estimates; they do not
+assume the outgoing error is already small. The standing work theorem
+combines the reference estimates with that exact update.
+\code{standing\_live\_slow\_window} closes induction from two matching
+initial layers. The link budget grows at most exponentially in the
+fixed slow horizon, with a rate independent of mesh, step and number of
+layers. A link-size bound of order $\varepsilon^{5/2}$ is within
+the weak-field allowance for sufficiently fine meshes and gives the
+scaled uniform rate $O(\sqrt{\varepsilon})$ for both fields.
+
+One small fixed dilation $b>0$ reduces profile coefficients in the
+admissibility inequalities without allowing the rescaled central
+amplitude to vanish. \code{weighted\_standing\_reference\_ready}
+supplies the same samples for both defect and norm budgets.
+No external regulator or altered action is introduced to enforce
+the standing behavior.
+
+\section{Uniform slow-time convergence and phase readout}
+The owner headline theorem, in notation \eqref{eq:sampling}, reads
+as follows; the order of the quantifiers is essential.
+\begin{theorem}[Checked standing convergence]\label{thm:main}
+There exist a positive shooting amplitude $a$, a log-radius parameter
+$t_0\in\R$, a limit $\ell>1$, a finite weight bound $M\ge0$
+satisfying the weighted stationary-profile certificate, and $b\in(0,1]$,
+such that for every $T\ge0$ there exist $C>0$ and $\eta>0$
+with the following property. For any $0<t\le\eta$ and
+$0<h\le \min(1/32,t^2)$, take the samples and exact roots
+of \eqref{eq:sampling}--\eqref{eq:root}.
+The two-layer preparation satisfies
+\begin{equation}
+ \frac{|p_0|}{t^4}=\frac{6\sqrt2}{19}b^4 a>0.
+\label{eq:nonvanishing}
+\end{equation}
+For every integer layer $n\ge0$ with $nht^4\le T$ and
+every site $i\in\Z^3$,
+\begin{align}
+ \left|\frac{p_{{\rm live},i}^n-w_h^n p_i}{t^4}\right|
+  &\le Ct,\nonumber\\
+ \left|\frac{c_{{\rm live},i}^n-c_i}{t^4}\right|
+  &\le Ct,\label{eq:jointbound}\\
+ \left|\frac{\overline{z_h}^{\,n}p_{{\rm live},i}^n
+       -e^{-\ii\omega nht^4}p_i}{t^4}\right|
+  &\le Ct+\mathcal E(h,t;T,\omega).\nonumber
+\end{align}
+Here $\mathcal E$ is the explicit continuum phase defect described
+below.
+\end{theorem}
+This is the declaration
+\code{choquard\_live\_slow\_time\_convergence} in namespace
+\code{C19SchrodingerPoisson}. It uses the norm in $\C$
+and includes the weighted-profile predicate in the existential
+statement. Thus it gives controlled convergence of the two live
+fields to one specified standing family over all compatible
+approaches to zero, not only a convergent subsequence or numerical run.
+In weak-coordinate notation, $Ct=C\sqrt{\varepsilon}$; the fixed
+horizon $T$ corresponds to up to order $\varepsilon^{-2}$ in native
+coordinate time.
+
+Let $e=t^4$, $k=361+38e\omega$, and
+$d(h,k)=\sqrt{k(1-h^2k/4)}$. The identity
+\begin{equation}
+ \frac{d(h,k)-d(h,361)}{e}
+ =
+ \frac{38\omega[1-h^2(k+361)/4]}{d(h,k)+d(h,361)}
+\label{eq:divdiff}
+\end{equation}
+provides a continuous extension of the normalized one-tick relative
+phase increment. The real root difference is $-h^2(k-361)/2$.
+Consequently 
+\begin{align}
+ D(h,e;\omega)&=\overline{z_h}\left(
+ -19h\omega-\ii\,\frac{38\omega[1-h^2(k+361)/4]}
+ {d(h,k)+d(h,361)}\right),\nonumber\\
+ \overline{z_h}w_h-1&=he D(h,e;\omega),\qquad
+ D(h,e;\omega)\longrightarrow-\ii\omega.
+\label{eq:phase}
+\end{align}
+The extended expression is continuous at the origin with denominator
+limit 38. Telescoping the difference of two unit powers and controlling
+the exponential one-tick remainder gives
+\begin{equation}
+ \mathcal E(h,t;T,\omega)=T\left[
+ |D(h,t^4;\omega)+\ii\omega|+ht^4\omega^2\right].
+\label{eq:phasebound}
+\end{equation}
+The second accepted declaration
+\code{standing\_uniform\_error\_tends\_to\_zero}
+proves $Ct+\mathcal E(h,t;T,\omega)\to0$ as
+$(h,t)\to(0,0)$ for fixed $C,T,\omega$ in the displayed continuous
+bound. Together with Theorem~\ref{thm:main}'s compatibility conditions,
+it gives the uniform demodulated phase and tracking limit.
+The continuum phase is not assumed equal to the lattice phase at
+finite resolution.
+
+\section{Scope and remaining questions}
+The result is a checked existence and joint tracking theorem for
+one nonzero standing Schr\"odinger--Poisson profile, built from
+the fixed C19 action in its polarized invariant sector. A real
+comparison potential does not freeze the complex live regulator.
+The continuum frequency and coupled source are mathematical
+coefficients in lattice units. There is no measurement of a
+physical mass, Newton's constant, ruler or clock in the theorem.
+
+The owner also verifies full-spectrum \emph{conditional} stability
+for two live error rows including both massive roots, and a regulator
+adiabatic estimate under explicit spectral forcing and time-variation
+bounds. Near zero momentum an inverse-square majorant is integrable
+in three dimensions; these estimates alone do not supply the
+necessary nonlinear forcing budgets for general evolving profiles.
+A native charge transport law and Green-function response isolate the
+source and its variation. A separate finite-window witness prepared
+from a point source is weaker than the standing limit because its
+guaranteed amplitude can shrink with the window. The periodic
+unneutralized nonzero matter-source preparation is separately
+excluded by \code{periodic\_poisson\_zero\_source}.
+The accepted headline uses the infinite lattice and quiet far field,
+not an occupied ambient background, finite periodic box, arbitrary
+perturbed state, particle stability or full Einstein gravity.
+General time-dependent convergence and physical identification
+remain open.
+
+\section{Formal verification and reproducibility}\label{sec:repro}
+The immutable owner source for this exposition is
+\begin{quote}\small
+\href{https://github.com/gpartin/LeanSchrodingerPoissonDerivation/tree/c3f32afee05230e9efe7eefd585f81a0fec39e6e}{LeanSchrodingerPoissonDerivation at \code{c3f32afee05230e9e}}\\
+Full Git revision: \nolinkurl{c3f32afee05230e9efe7eefd585f81a0fec39e6e}.
+\end{quote}
+Its proof chain and remaining open work are documented by
+\href{https://github.com/gpartin/LeanSchrodingerPoissonDerivation/blob/c3f32afee05230e9efe7eefd585f81a0fec39e6e/DERIVATION.md}{DERIVATION.md}
+and
+\href{https://github.com/gpartin/LeanSchrodingerPoissonDerivation/blob/c3f32afee05230e9efe7eefd585f81a0fec39e6e/RED_TEAM.md}{RED\_TEAM.md}.
+The pinned toolchain is Lean 4.36.0. Dependency revisions in the owner manifest are:
+\begin{quote}\small
+Mathlib: \nolinkurl{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}\\
+C19Core: \nolinkurl{c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7}\\
+LeanSchrodingerDerivation:\\
+\nolinkurl{27c3d0b032cb0b7c6a372ef8279217545df042cf}\\
+LeanGravityDerivation:\\
+\nolinkurl{30d1f8021e5a92440edffeafe0f12152df7ef09a}.
+\end{quote}
+An independent reader can check out the owner revision and run
+\code{python -X utf8 verify.py} with its pinned toolchain and manifest.
+The \href{https://github.com/gpartin/LeanSchrodingerPoissonDerivation/actions/runs/52226691113}{owner Lean verification workflow}
+at the corresponding PR head succeeded. The owner PR reports
+97 modules audited and standard Lean foundations only. The
+\href{https://github.com/gpartin/LeanSchrodingerPoissonDerivation/pull/5}{owner PR \#5}
+was merged with the accepted source tree unchanged.
+
+The external LeanPool project is
+\href{https://github.com/LeanPool/lean-pool/pull/1718}{PR \#1718},
+merged December 28, 2026, at revision
+\nolinkurl{b326c62aad88912116f00cabf21d36275032b80b}.
+The \href{https://github.com/LeanPool/lean-pool/blob/b326c62aad88912116f00cabf21d36275032b80b/LeanPool/projects/schrodinger-poisson-convergence.yaml}{verified project card}
+explicitly identifies the owner pin and two main declarations.
+Its Lean Action CI
+\href{https://github.com/LeanPool/lean-pool/actions/runs/52268257334}{run 52268257334}
+and seven other workflows for the final submitted revision passed.
+The reviewed port reuses prior native recurrence, Green-function
+and phase-pairing modules and does not alter existing reviewed proofs.
+The PR records standard Lean foundations for the headline
+declarations. Its precheck reports 105 modules and 1,593
+declarations, not 1,593 independent physics results.
+\cite{Owner,Pool} We cite the verification records rather than claiming a fresh
+clean-checkout rebuild of the entire pool for this manuscript.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.45\linewidth}p{0.49\linewidth}@{}}
+\toprule
+Owner file & Role in the checked result\\
+\midrule
+\code{Native.lean}, \code{Scaling.lean} & Exact polarized force and higher native terms.\\
+\code{Consistency.lean} & Joint local residual under sampling assumptions.\\
+\code{ChoquardWeightedProfile.lean} & Constructed nonzero weighted stationary profile.\\
+\code{StandingReference.lean} & Two-layer preparation, native evolution identity, spatial residual split.\\
+\code{StandingWeightedCertificate.lean} & Weighted derivatives and nonlinear residual certificate.\\
+\code{StandingSlowWindow.lean} and linked stability modules & Full-window live nonlinear propagation.\\
+\code{ChoquardLiveConvergence.lean} & Headline uniform slow-time convergence.\\
+\code{StandingPhaseReadoutLimit.lean} & Vanishing combined tracking and phase bound.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Declarations}
+This is an independent mathematical research preprint. Greg D. Partin
+directed the research; the Lean proof development, port and manuscript
+preparation used AI assistance, including ChatGPT/Codex. Exact historical
+model versions were not recorded. The code retains its MIT license;
+the manuscript is licensed
+\href{https://creativecommons.org/licenses/by-nc-nd/4.0/}{CC BY-NC-ND 4.0}.
+No experimental data or simulated trajectories establish the headline
+theorem. Verification by Lean and acceptance by LeanPool are not
+empirical evidence of a physical substrate.
+
+\begin{thebibliography}{9}
+\bibitem{Choquard} P. Choquard, J. Stubbe, and M. Vuffray,
+\emph{Stationary solutions of the Schr\"odinger--Newton model -- An ODE
+approach}, arXiv:0712.3103, revised 2008.
+\href{https://doi.org/10.48550/arXiv.0712.3103}{doi:10.48550/arXiv.0712.3103}.
+\bibitem{Moroz} V. Moroz and J. Van Schaftingen,
+\emph{Groundstates of nonlinear Choquard equations: Existence,
+qualitative properties and decay asymptotics}, J. Funct. Anal. 265
+(2013), 153--184.
+\href{https://doi.org/10.1016/j.jfa.2013.04.007}{doi:10.1016/j.jfa.2013.04.007}.
+\bibitem{Bechouche} P. Bechouche, N. Mauser, and S. Selberg,
+\emph{Nonrelativistic limit of Klein--Gordon--Maxwell to
+Schr\"odinger--Poisson}, arXiv:math/0202201, 2002.
+\href{https://doi.org/10.48550/arXiv.math/0202201}{doi:10.48550/arXiv.math/0202201}.
+\bibitem{Core} G. D. Partin, \emph{C19Core: Variational Dynamics,
+Conservation, and Controlled Long-Wave Approximation for a Reciprocal
+Two-Field Lattice}, v1.1, 2026.
+\href{https://doi.org/10.5281/zenodo.25694933}{doi:10.5281/zenodo.25694933}.
+Exact imported revision is listed in Section~\ref{sec:repro}.
+\bibitem{Owner} G. D. Partin,
+\emph{LeanSchrodingerPoissonDerivation}, Lean 4 source, 2026.
+\href{https://github.com/gpartin/LeanSchrodingerPoissonDerivation/tree/c3f32afee05230e9efe7eefd585f81a0fec39e6e}{Pinned owner repository}.
+\bibitem{Pool} LeanPool,
+\emph{Standing Schr\"odinger--Poisson convergence on a cubic lattice},
+project card and accepted PR \#1718, 2026.
+\href{https://github.com/LeanPool/lean-pool/pull/1718}{Reviewed port}.
+\end{thebibliography}
+\end{document}

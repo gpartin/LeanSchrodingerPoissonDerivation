@@ -135,6 +135,12 @@ The separately proved gravity point-source preparation is used only as a
 Green-function comparison; it is not identified with the evolving matter
 packet.
 
+## Research paper
+
+Greg D. Partin (2026), *Standing Schrödinger–Poisson Convergence from a Reciprocal C19 Lattice Action: A nonzero localized continuum profile and joint uniform slow-time tracking in Lean 4*, version 1.0. [Published DOI](https://doi.org/10.5281/zenodo.25719602) | [Concept DOI](https://doi.org/10.5281/zenodo.25719601) | [PDF](paper/SchrodingerPoisson-v1.pdf) | [LaTeX](paper/SchrodingerPoisson-v1.tex) | [Research paper information](paper/README.md).
+
+The standing convergence proof was accepted in [LeanPool PR #1718](https://github.com/LeanPool/lean-pool/pull/1718) and integrated into the [exact verified owner revision](https://github.com/gpartin/LeanSchrodingerPoissonDerivation/tree/c3f32afee05230e9efe7eefd585f81a0fec39e6e). The proof constructs a single nonzero localized weighted standing continuum profile, prepares two native layers, and establishes joint uniform slow-time tracking of both live fields under the stated compatible refinement, with a vanishing phase defect. The positive rescaled central matter norm is not a claim of global pointwise positivity. Arbitrary evolving data, physical calibration, stable particles, general gravity and empirical validation are outside the claim. The manuscript is CC BY-NC-ND 4.0, separate from the MIT Lean source.
+
 Run `python -X utf8 verify.py` to compile every owner module and audit its
 axioms. See [DERIVATION.md](DERIVATION.md) for the scaling and
 [RED_TEAM.md](RED_TEAM.md) for the closed standing case and the remaining general case.
