@@ -193,3 +193,16 @@ run_cmd do
 #print axioms C19SchrodingerPoisson.choquard_weighted_standing_profile
 #print axioms C19SchrodingerPoisson.choquard_live_slow_time_convergence
 #print axioms C19SchrodingerPoisson.standing_uniform_error_tends_to_zero
+#print axioms C19SchrodingerPoisson.choquard_standing_virial
+
+section
+open C19SchrodingerPoisson
+
+-- Instantiate the virial theorem with the actual live-convergence witness.
+example : ∃ a > 0, ∃ t₀ L : ℝ, 1 < L ∧
+    2 * standingKineticEnergy (choquardMatterProfile a t₀) +
+      standingBindingEnergy (choquardMatterProfile a t₀) (choquardRegulatorProfile a t₀ L) = 0 := by
+  obtain ⟨a, ha, t₀, L, hL, C, hC, profile, _⟩ := choquard_live_slow_time_convergence
+  exact ⟨a, ha, t₀, L, hL, choquard_standing_virial hC profile⟩
+
+end
