@@ -82,11 +82,53 @@ Lean research on the Schrödinger–Poisson scaling of the pinned C19 native
   initial relative energy is exactly zero. The Poisson preparation fixes
   the initial regulator through the density and leaves the matter carrier
   phase to be specified separately.
+- `live_compensated_work_sbp` cancels the signed spatial work fluxes
+  using the two bond energies and the square-summable work directions.
+  `live_middle_force_from_bonds` controls both force remainders in ℓ²,
+  including the flat χ well, without requiring a square-summable χ tail.
+- `slow_step_feedback_bound` puts the compensated work and charge input
+  at the `h ε²` rate under explicit one-link spatial and temporal norm
+  hypotheses. The signed energy increment is bounded via
+  `live_energy_step_of_spatial_work`.
+- `incoming_energy_controls_middle` turns one incoming energy cap into
+  spatial and increment bounds. `live_outgoing_from_reference` derives
+  bounds on both outgoing increments and the next χ error from those
+  bounds and the reference data, using the exact coupled force.
+- `green_finite_dirichlet` proves that the exact C19 Green function has
+  square-summable bond differences. `centered_native_charge_tail_bound`
+  uses conserved matter charge to cancel the monopole in its centered
+  change. `reference_regulator_defect_bound` combines the resulting
+  ℓ² estimate with the reference density mismatch and nonlinear force.
+- `point_reference_finite_window` constructs one strictly positive
+  Poisson-prepared reference and proves uniform reference defect bounds
+  and admissible live Ψ–χ links through any prescribed finite window.
+  `point_reference_finite_window_energy` bounds the compensated error
+  energy on those same links by `80 R²` for error size `R`.
+- The standing-reference construction fixes a continuum-scale amplitude
+  before refinement. Lean verifies the Choquard coefficient match,
+  the exact standing time-defect reduction, the infinite-lattice norm
+  conversion for spatial decay, and the full-window live energy bound
+  under reference estimates. The ground-state sampling lemmas turn
+  polynomial decay into whole-lattice norm bounds. They cover the
+  Coulomb tail of χ and separate the weighted stencil error from the
+  choice of the continuum state.
+- `choquard_exists_localized_radial_profile` constructs a single regular
+  shot with positive decreasing matter, an exponential exterior matter
+  bound and a finite potential limit with a Coulomb upper bound. Its central
+  amplitude is selected using the two open first-exit classes.
+  `choquard_radial_sample_budgets` then verifies whole-lattice norm and
+  far-field bounds on its samples at one fixed dilation, with a nonzero
+  scaled matter amplitude as the mesh goes to zero.
 
-**The nonlinear convergence proof remains open.** The continuation theorem
-reduces the task to a local feedback budget on an admissible link. That
-budget still has to be derived for a nontrivial, well-prepared localized
-solution and a regular Schrödinger–Poisson reference.
+**Standing Schrödinger–Poisson convergence is verified for one nonzero
+Choquard profile.** The same profile supplies the weighted C19 derivative
+bounds, the complete nonlinear force remainders and both spatial
+defects. The full live update starts from the two prepared layers and
+converges uniformly over each fixed slow-time interval. The proof also
+compares the centered phase directly with the continuum phase.
+See `choquard_live_slow_time_convergence` and
+`standing_uniform_error_tends_to_zero`.
+
 The prepared infinite-lattice comparison has Ψ decaying to zero far away;
 it does not model an occupied CMB-like ambient state.
 The separately proved gravity point-source preparation is used only as a
@@ -95,6 +137,6 @@ packet.
 
 Run `python -X utf8 verify.py` to compile every owner module and audit its
 axioms. See [DERIVATION.md](DERIVATION.md) for the scaling and
-[RED_TEAM.md](RED_TEAM.md) for the open acceptance gate.
+[RED_TEAM.md](RED_TEAM.md) for the closed standing case and the remaining general case.
 
 [Support independent mathematical research](https://emergentphysicslab.com/sponsor)

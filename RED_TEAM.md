@@ -1,15 +1,56 @@
 # Top-down review
 
+## Verified standing convergence
+
+The former gap was quantitative. Existence and field amplitude bounds
+alone did not control the two normalized defects of the native update.
+The selected shot now supplies the global Cartesian equations,
+the first and fourth directional derivative weights, and the
+regulator–matter product estimates. The proof bounds the Ψ remainder
+and the reciprocal χ remainder, including the flat χ well, on the
+same lattice samples.
+
+One fixed dilation satisfies the norm, bond, area-stencil and defect
+budgets at every sufficiently fine mesh. The two prepared layers seed
+the full native update. Lean derives the live error bound uniformly in
+site and on each prescribed finite slow interval, with the exact
+continuum phase comparison for matter. The constants specifying the nonzero
+profile and its dilation are chosen before the time horizon and refinement.
+`standing_live_native_history` identifies every layer with the full native
+centered recurrence, including the regulator force. The continuum witness is a
+standing state in the action's polarized sector. Operational clock and
+ruler identification and general evolving continuum profiles lie
+outside this result.
+
+No action, stencil, or parameter was changed. No `sorry`, custom axiom, or
+simulation is used in the compiled owner chain.
+
+## How the standing reference is constructed
+
+The standing route uses a positive localized Choquard solution at fixed nonzero
+dilation. A formal coefficient rescaling and an exact time-defect
+identity connect the candidate to the native stencil. The square-sum
+estimate explicitly accounts for a volume growing like `ε⁻³`. The
+native energy induction derives the live bounds over any fixed finite
+slow-time interval given the spatial reference estimates. Polynomial
+radial bounds imply the lattice norm budgets by a finite-subset inequality
+uniform over the whole lattice. The exact origin data now feed a unique
+maximal shot and compact approach rules out a bounded finite endpoint.
+The radial-to-maximal bridge supplies a regular segment for any
+reachable radius. The small- and large-amplitude comparisons now give
+genuine first exits on the maximal shots. The completed parameter-dependence argument
+proves both exit classes open and disjoint, and selects one regular
+global shot whose positive matter amplitude decreases to zero. The
+matter tail is exponentially bounded. The normalized potential has a
+finite limit `W>1`, and `W-w(r)` is bounded by `C/r` in the exterior.
+
+## Open general time-dependent convergence
+
 The leading equations and their local consistency bounds come from the
 same live centered update. The spectral estimates now apply to the two
 exact error rows of a single native history under explicit input bounds.
 Those bounds are placed on the defect and nonlinear force differences,
 and Fourier synthesis gives the errors themselves.
-
-## Open gate: coupled slow-time convergence
-
-Issue: Full convergence of one freely evolved native history over
-`T = ε² t` is unproved.
 
 The new linear propagation estimates cover the full frequency cube for
 `O(ε⁻²)` native time. Integrating the low-frequency pole in three dimensions
@@ -46,9 +87,6 @@ forcing. The charge identity alone places no bound on the magnitude
 of its bond currents. The nonlinear estimate must also control how
 the resulting χ remainder changes Ψ over the same time interval.
 
-A LeanPool submission claiming nonlinear convergence still requires
-that source estimate, a closed matter stability bound, and an owner audit.
-
 The carrier-adjusted work balance is exact for the native two-row
 history. Free modal coercivity supplies no bound on the nonlinear
 source norms by itself. The centered onsite identity accounts for the
@@ -57,7 +95,7 @@ reference variation, phase alignment, cubic and centering work. The
 combined energy controls the two fields under the stated smallness and
 spatial hypotheses. The cubic matter and mixed regulator onsite
 differences have ℓ² bounds. The full budget and its summability hypotheses
-have yet to be derived on an admissible link for a localized comparison.
+remain open for general evolving localized references.
 
 The spatial Sobolev theorem and the exact propagation of far-field
 decay remove the need to assume square summability of the χ deviation
@@ -66,17 +104,15 @@ uniform spatial caps on the errors. It does not bound the full
 nonlinear work from the two initial layers. The separate work bounds
 must enter the same stability argument.
 
-The native midpoint formula and pointwise centering estimates have yet
-to be combined into an aggregate work bound. The global compensated
-balance includes the relative charge input and cancels all summable
-transport fluxes. The continuation theorem proves the cap by induction
-from the two matched initial layers given the local remaining-work
-estimate. A closed nonlinear theorem must discharge that premise,
-including the flat-well term, the charge remainder and the comparison
-defects. Matching the first two reference layers supplies zero initial
-relative energy. Phase reversal of the second Ψ layer leaves its
-prepared χ unchanged, so the density prescription alone cannot certify
-a slow carrier.
+Incoming coercivity supplies the middle-layer bounds used in the
+native force estimate. Conservation removes the χ reference monopole
+in the centered change, and the dipole estimate proves spatial
+summability. The finite-window witness has a constant reference density
+and explicitly carrier-matched initial layers. Its normalized defects are
+uniform in time. The chosen amplitude margin closes the outgoing-link
+induction on the given window using the exact coupled update.
 
-No action, stencil, or parameter was changed. No `sorry`, custom axiom, or
-simulation is used in the compiled owner chain.
+This witness supplies small-data existence for each finite window. Its
+amplitude can tend to zero faster than `ε²` as the window grows. Uniform
+bounds for redistributed source charge at the intended matter scale
+remain open for general time-dependent references.
