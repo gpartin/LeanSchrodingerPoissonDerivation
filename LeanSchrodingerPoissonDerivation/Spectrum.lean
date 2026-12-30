@@ -68,7 +68,7 @@ theorem regulator_symbol_lower (k : Momentum) (hk : ‖k‖ ≤ Real.pi) :
       mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   have hfaceWeight : normalizedWeight d = 1 / 3 := by
     have hd : d.val = 2 * axis.val := rfl
-    unfold normalizedWeight LeanEinstein.V37Substrate.c19Weight LeanDirac.c19Weight
+    unfold normalizedWeight LeanEinstein.V37Substrate.c19Weight
     simp only [hd]
     fin_cases axis <;> norm_num
   have hkaxis : |k axis| ≤ Real.pi := by
