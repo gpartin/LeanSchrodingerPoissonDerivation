@@ -22,8 +22,8 @@
       "inherited": false,
       "type": "git",
       "url": "https://github.com/gpartin/LeanSchrodingerDerivation.git",
-      "rev": "d757b0e8c87acfdc445d5fcebd0d5a7b92cb5fa7",
-      "inputRev": "d757b0e8c87acfdc445d5fcebd0d5a7b92cb5fa7",
+      "rev": "26a7fdf43bffd103690571b182a1311c12757060",
+      "inputRev": "26a7fdf43bffd103690571b182a1311c12757060",
       "subDir": null
     },
     {
@@ -34,8 +34,8 @@
       "inherited": false,
       "type": "git",
       "url": "https://github.com/gpartin/LeanGravityDerivation.git",
-      "rev": "bb55140f90c46d650bcb009d0a22b9cfbfe88d8e",
-      "inputRev": "bb55140f90c46d650bcb009d0a22b9cfbfe88d8e",
+      "rev": "4fc5cf89c0687e7eacaf38d5c24e7237914336ec",
+      "inputRev": "4fc5cf89c0687e7eacaf38d5c24e7237914336ec",
       "subDir": null
     },
     {
