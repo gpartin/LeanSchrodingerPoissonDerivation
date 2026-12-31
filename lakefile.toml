@@ -3,6 +3,7 @@ defaultTargets = ["LeanSchrodingerPoissonDerivation"]
 
 [[lean_lib]]
 name = "LeanSchrodingerPoissonDerivation"
+allowNonModules = true
 
 [[require]]
 name = "C19Core"
