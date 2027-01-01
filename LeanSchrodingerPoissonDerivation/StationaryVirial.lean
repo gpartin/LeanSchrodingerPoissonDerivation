@@ -372,7 +372,8 @@ private theorem radial_newtonian_shell (u : ℝ → ℝ)
   calc
     _ = (3 : ℝ) * ((volume : Measure E).real (Metric.ball 0 1) *
         ∫ t in Ioi 0, t^2 * (D⁻¹ * (max ‖x‖ t)⁻¹ * (u t)^2)) := by
-      simpa only [mul_assoc] using hp
+      have hcast : ((3 : ℕ) : ℝ) = 3 := by norm_num
+      simpa only [mul_assoc, hcast] using hp
     _ = D * (∫ t in Ioi 0, t^2 * (D⁻¹ * (max ‖x‖ t)⁻¹ * (u t)^2)) := by
       dsimp [D]
       ring
@@ -437,7 +438,8 @@ theorem standing_radial_newtonian_kernel (f g : ℝ → ℝ) (freq C : ℝ) (hC 
       have hl := hLap r hr
       dsimp only [v] at hl
       rw [hl]
-      field_simp [hr.ne'] <;> ring
+      field_simp [hr.ne']
+      ring
   have hF (r : ℝ) (hr : 0 < r) : HasDerivAt F (κ * d₁ r) r := by
     have h := (hv.differentiable (by decide) r).hasDerivAt.add
       ((hasDerivAt_id r).mul (hv.differentiable_deriv_two r).hasDerivAt)
@@ -448,7 +450,8 @@ theorem standing_radial_newtonian_kernel (f g : ℝ → ℝ) (freq C : ℝ) (hC 
       have hl := hLap r hr
       dsimp only [v] at hl
       rw [hl]
-      field_simp [hr.ne'] <;> ring
+      field_simp [hr.ne']
+      ring
   have hFzero : Tendsto F atTop (𝓝 0) := by
     have hh := order_tendsto_zero (order_mul (order_pow 1) hD) (by norm_num)
     simpa only [F, pow_one, add_zero] using (order_tendsto_zero hV (by norm_num)).add hh
@@ -487,7 +490,7 @@ theorem standing_radial_newtonian_kernel (f g : ℝ → ℝ) (freq C : ℝ) (hC 
       have ht0 : 0 < t := hr.trans_lt ht
       dsimp [shell, d₁]
       rw [max_eq_right ht.le]
-      field_simp [ht0.ne'] <;> ring
+      field_simp [ht0.ne']
     have hi₁' : IntegrableOn (fun t => r⁻¹ * d₂ t) (Ioc 0 r) :=
       (hd₂.mono_set (show Ioc 0 r ⊆ Ioi 0 from fun _ h => h.1)).const_mul r⁻¹
     have hi₁ := hi₁'.congr_fun he₁ measurableSet_Ioc
@@ -507,7 +510,7 @@ theorem standing_radial_newtonian_kernel (f g : ℝ → ℝ) (freq C : ℝ) (hC 
     · have hEq : κ * (r⁻¹ * (∫ t in 0..r, d₂ t)) = r * deriv v r := by
         rw [← mul_assoc, mul_comm κ, mul_assoc, ← h₁]
         dsimp [q]
-        field_simp [h0] <;> ring
+        field_simp [h0]
       rw [mul_add, hEq, h₂]
       dsimp [F]
       ring
