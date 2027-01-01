@@ -357,12 +357,15 @@ private theorem radial_newtonian_shell (u : ℝ → ℝ)
     (g := fun t => (u t)^2) (by norm_num) hSource x
   rw [ht]
   have he : (fun y : E =>
-      ((3 : ℝ) * ((3 : ℝ) - 2) * (volume : Measure E).real (Metric.ball 0 1))⁻¹ *
-        (max ‖x‖ ‖y‖) ^ (2 - (3 : ℝ)) * (u ‖y‖)^2) =
+      (((3 : ℕ) : ℝ) * (((3 : ℕ) : ℝ) - 2) * (volume : Measure E).real (Metric.ball 0 1))⁻¹ *
+        (max ‖x‖ ‖y‖) ^ (2 - ((3 : ℕ) : ℝ)) * (u ‖y‖)^2) =
       fun y : E => D⁻¹ * (max ‖x‖ ‖y‖)⁻¹ * (u ‖y‖)^2 := by
     funext y
     norm_num [D, Real.rpow_neg_one]
-  rw [he]
+  trans ∫ y : E, D⁻¹ * (max ‖x‖ ‖y‖)⁻¹ * (u ‖y‖)^2
+  · apply integral_congr_ae
+    filter_upwards with y
+    exact congrFun he y
   have hp := integral_fun_norm_addHaar (volume : Measure E)
     (fun t : ℝ => D⁻¹ * (max ‖x‖ t)⁻¹ * (u t)^2)
   simp only [E, finrank_euclideanSpace_fin, Nat.reduceSubDiff, smul_eq_mul, nsmul_eq_mul] at hp

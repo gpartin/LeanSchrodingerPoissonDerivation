@@ -208,3 +208,6 @@ example : ∃ a > 0, ∃ t₀ L : ℝ, 1 < L ∧
   exact ⟨a, ha, t₀, L, hL, choquard_standing_virial hC profile⟩
 
 end
+
+#print axioms C19SchrodingerPoisson.slow_middle_remainders
+#print axioms C19SchrodingerPoisson.bond_bound_scale

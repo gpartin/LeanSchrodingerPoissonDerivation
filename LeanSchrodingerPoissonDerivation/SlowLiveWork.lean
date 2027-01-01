@@ -17,7 +17,8 @@ open scoped Topology
 noncomputable section
 
 set_option maxHeartbeats 1300000 in
-private theorem slow_middle_remainders (h eps : ℝ) (hh : h ≠ 0) (he : 0 < eps) (he₁ : eps ≤ 1)
+/-- Middle-force remainder estimates shared by standing and moving reference work. -/
+theorem slow_middle_remainders (h eps : ℝ) (hh : h ≠ 0) (he : 0 < eps) (he₁ : eps ≤ 1)
     (z : ℂ) (live ref : History) (n : ℕ) {K D : ℝ} (hK : 0 < K) (hS : 15*K ≤ eps^2)
     (href : SlowSpatialReference h eps ref n D) :
     let u := fun j i => (live j).1 i-(ref j).1 i
