@@ -14,7 +14,8 @@ open Set Filter Complex LeanDirac C19Core.CoarseGraining Stage1Native.SharedActi
 open scoped Topology
 noncomputable section
 
-private theorem bond_bound_scale {f : Profile CubicSite} {N : ℕ} {M : ℝ}
+/-- Scaling a field scales its bond-bound certificate by the same complex norm. -/
+theorem bond_bound_scale {f : Profile CubicSite} {N : ℕ} {M : ℝ}
     (z : ℂ) (h : BondBound N f M) :
     BondBound N (fun i => z*f i) (‖z‖*M) := by
   intro j

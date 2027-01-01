@@ -6,6 +6,9 @@ Authors: G. D. Partin
 import LeanSchrodingerPoissonDerivation.ChoquardWeightedProfile
 import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.MeasureTheory.Constructions.HaarToSphere
+import TauCeti.Analysis.PDE.FundamentalSolution.Euclidean.RadialPotential
+import LeanSchrodingerPoissonDerivation.ChoquardLiveConvergence
 
 /-! # Stationary virial identity for the verified standing profile -/
 
@@ -337,6 +340,208 @@ theorem choquard_standing_virial {a t₀ L C : ℝ} (hC : 0 ≤ C)
     2 * standingKineticEnergy (choquardMatterProfile a t₀) +
       standingBindingEnergy (choquardMatterProfile a t₀) (choquardRegulatorProfile a t₀ L) = 0 :=
   (standing_radial_virial _ _ _ C hC H).2.2
+
+/-! # Independent Coulomb representation of the standing radial potential -/
+
+set_option maxHeartbeats 1000000 in
+private theorem radial_newtonian_shell (u : ℝ → ℝ)
+    (hSource : Integrable (fun y : EuclideanSpace ℝ (Fin 3) => (u ‖y‖)^2))
+    (x : EuclideanSpace ℝ (Fin 3)) :
+    (∫ y : EuclideanSpace ℝ (Fin 3), TauCeti.newtonianKernel 3 (x-y) * (u ‖y‖)^2) =
+      ∫ t in Ioi 0, t^2 * (max ‖x‖ t)⁻¹ * (u t)^2 := by
+  let E := EuclideanSpace ℝ (Fin 3)
+  let D : ℝ := 3 * (volume : Measure E).real (Metric.ball (0 : E) 1)
+  have hDpos : 0 < D := by
+    exact mul_pos (by norm_num) (Metric.measureReal_ball_pos (volume : Measure E) (0 : E) zero_lt_one)
+  have ht := TauCeti.integral_newtonianKernel_mul_radial (n := 3)
+    (g := fun t => (u t)^2) (by norm_num) hSource x
+  rw [ht]
+  have he : (fun y : E =>
+      (((3 : ℕ) : ℝ) * (((3 : ℕ) : ℝ) - 2) * (volume : Measure E).real (Metric.ball 0 1))⁻¹ *
+        (max ‖x‖ ‖y‖) ^ (2 - ((3 : ℕ) : ℝ)) * (u ‖y‖)^2) =
+      fun y : E => D⁻¹ * (max ‖x‖ ‖y‖)⁻¹ * (u ‖y‖)^2 := by
+    funext y
+    norm_num [D, Real.rpow_neg_one]
+  trans ∫ y : E, D⁻¹ * (max ‖x‖ ‖y‖)⁻¹ * (u ‖y‖)^2
+  · apply integral_congr_ae
+    filter_upwards with y
+    exact congrFun he y
+  have hp := integral_fun_norm_addHaar (volume : Measure E)
+    (fun t : ℝ => D⁻¹ * (max ‖x‖ t)⁻¹ * (u t)^2)
+  simp only [E, finrank_euclideanSpace_fin, Nat.reduceSubDiff, smul_eq_mul, nsmul_eq_mul] at hp
+  calc
+    _ = (3 : ℝ) * ((volume : Measure E).real (Metric.ball 0 1) *
+        ∫ t in Ioi 0, t^2 * (D⁻¹ * (max ‖x‖ t)⁻¹ * (u t)^2)) := by
+      have hcast : ((3 : ℕ) : ℝ) = 3 := by norm_num
+      simpa only [mul_assoc, hcast] using hp
+    _ = D * (∫ t in Ioi 0, t^2 * (D⁻¹ * (max ‖x‖ t)⁻¹ * (u t)^2)) := by
+      dsimp [D]
+      ring
+    _ = D * (D⁻¹ * ∫ t in Ioi 0, t^2 * (max ‖x‖ t)⁻¹ * (u t)^2) := by
+      rw [show (fun t => t^2 * (D⁻¹ * (max ‖x‖ t)⁻¹ * (u t)^2)) =
+        (fun t => D⁻¹ * (t^2 * (max ‖x‖ t)⁻¹ * (u t)^2)) from funext (fun t => by ring),
+        integral_const_mul]
+    _ = _ := by rw [← mul_assoc, mul_inv_cancel₀ hDpos.ne', one_mul]
+
+set_option maxHeartbeats 1000000 in
+/-- The native weighted radial Poisson row fixes the actual Newtonian potential, with the
+normalization fixed by decay at infinity. The imported shell identity applies to the
+noncompact integrable radial matter density. -/
+theorem standing_radial_newtonian_kernel (f g : ℝ → ℝ) (freq C : ℝ) (hC : 0 ≤ C)
+    (H : StandingWeightedProfile (radialCartesian f) (radialCartesian g) freq C)
+    (x : EuclideanSpace ℝ (Fin 3)) :
+    radialCartesian g (fun i => x i) =
+      -(19 / 12 : ℝ) * ∫ y : EuclideanSpace ℝ (Fin 3),
+        TauCeti.newtonianKernel 3 (x - y) * (radialCartesian f (fun i => y i)) ^ 2 := by
+  let u := virialRadial (radialCartesian f)
+  let v := virialRadial (radialCartesian g)
+  let κ : ℝ := 19/12
+  let q : ℝ → ℝ := fun r => r^2 * deriv v r
+  let F : ℝ → ℝ := fun r => v r + r * deriv v r
+  let d₁ : ℝ → ℝ := fun r => r * (u r)^2
+  let d₂ : ℝ → ℝ := fun r => r^2 * (u r)^2
+  have hu := (radial_smooth H.matterSmooth).of_le (show (2 : ℕ∞ω) ≤ 4 by decide)
+  have hv := (radial_smooth H.regulatorSmooth).of_le (show (2 : ℕ∞ω) ≤ 4 by decide)
+  have hdv := hv.continuous_deriv (by decide : 1 ≤ (2 : ℕ∞ω))
+  have hU : RadialOrder u (-3) := by
+    simpa using order_of_decay hC 3 (f := u) (fun r => by
+      simpa only [u, virialRadial, axis_taxicab] using H.matterDecay (Pi.single 0 r))
+  have hV : RadialOrder v (-1) := by
+    simpa using order_of_decay hC 1 (f := v) (fun r => by
+      simpa only [v, virialRadial, axis_taxicab, pow_one] using H.regulatorDecay (Pi.single 0 r))
+  have hD : RadialOrder (deriv v) (-2) := by
+    simpa using order_of_decay hC 2 (f := deriv v) (fun r => by
+      simpa only [v, axis_deriv, axis_taxicab] using H.firstRegulator (Pi.single 0 r) 0 0 (by simp))
+  have hd₁ : IntegrableOn d₁ (Ioi 0) := by
+    have h := order_integrable (order_mul (order_pow 1) (order_sq hU)) (by norm_num)
+      ((continuous_id.pow 1).mul (hu.continuous.pow 2))
+    simpa only [pow_one, d₁] using h
+  have hd₂ : IntegrableOn d₂ (Ioi 0) :=
+    order_integrable (order_mul (order_pow 2) (order_sq hU)) (by norm_num)
+      ((continuous_id.pow 2).mul (hu.continuous.pow 2))
+  have hLap (r : ℝ) (hr : 0 < r) :
+      deriv (deriv v) r = κ * (u r)^2 - 2 * deriv v r / r := by
+    have h := H.regulatorEq (Pi.single 0 r)
+    rw [laplacian_radial_axis g H.regulatorSmooth r hr] at h
+    change 12 * (deriv (deriv v) r + 2 * deriv v r / r) - 19 * (u r)^2 = 0 at h
+    dsimp [κ]
+    linarith only [h]
+  have hqCont : Continuous q := (continuous_id.pow 2).mul hdv
+  have hFCont : Continuous F := hv.continuous.add (continuous_id.mul hdv)
+  have hq0 : q 0 = 0 := by simp [q]
+  have hq (r : ℝ) (hr : 0 < r) : HasDerivAt q (κ * d₂ r) r := by
+    have h := ((hasDerivAt_id r).pow 2).mul (hv.differentiable_deriv_two r).hasDerivAt
+    convert h using 1
+    · funext s
+      rfl
+    · simp only [d₂, id_eq, Pi.pow_apply]
+      have hl := hLap r hr
+      dsimp only [v] at hl
+      rw [hl]
+      field_simp [hr.ne']
+      ring
+  have hF (r : ℝ) (hr : 0 < r) : HasDerivAt F (κ * d₁ r) r := by
+    have h := (hv.differentiable (by decide) r).hasDerivAt.add
+      ((hasDerivAt_id r).mul (hv.differentiable_deriv_two r).hasDerivAt)
+    convert h using 1
+    · funext s
+      rfl
+    · simp only [d₁, id_eq]
+      have hl := hLap r hr
+      dsimp only [v] at hl
+      rw [hl]
+      field_simp [hr.ne']
+      ring
+  have hFzero : Tendsto F atTop (𝓝 0) := by
+    have hh := order_tendsto_zero (order_mul (order_pow 1) hD) (by norm_num)
+    simpa only [F, pow_one, add_zero] using (order_tendsto_zero hV (by norm_num)).add hh
+  have hFlux (r : ℝ) (hr : 0 ≤ r) : q r = κ * ∫ t in 0..r, d₂ t := by
+    have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hr hqCont.continuousOn
+      (fun s hs => hq s hs.1)
+      ((continuous_const.mul ((continuous_id.pow 2).mul (hu.continuous.pow 2))).intervalIntegrable 0 r)
+    rw [intervalIntegral.integral_const_mul, hq0, sub_zero] at h
+    exact h.symm
+  have hTail (r : ℝ) (hr : 0 ≤ r) : κ * (∫ t in Ioi r, d₁ t) = -F r := by
+    have hi : IntegrableOn (fun t => κ * d₁ t) (Ioi r) :=
+      (hd₁.mono_set (Ioi_subset_Ioi hr)).const_mul κ
+    have h := integral_Ioi_of_hasDerivAt_of_tendsto hFCont.continuousWithinAt
+      (fun s hs => hF s (hr.trans_lt hs)) hi hFzero
+    rw [integral_const_mul, zero_sub] at h
+    exact h
+  let E := EuclideanSpace ℝ (Fin 3)
+  have hRadial (F₀ : ℝ → ℝ) (y : E) :
+      radialCartesian F₀ (fun i => y i) = virialRadial (radialCartesian F₀) ‖y‖ := by
+    change F₀ (radiusSq (fun i => y i)) = F₀ (radiusSq (Pi.single 0 ‖y‖))
+    rw [radius_axis, EuclideanSpace.real_norm_sq_eq, radiusSq]
+  have hSource : Integrable (fun y : E => (u ‖y‖)^2) := by
+    apply (integrable_fun_norm_addHaar (volume : Measure E) (f := fun t => (u t)^2)).2
+    simpa [E, smul_eq_mul, d₂] using hd₂
+  let r := ‖x‖
+  have hr : 0 ≤ r := norm_nonneg _
+  let shell : ℝ → ℝ := fun t => t^2 * (max r t)⁻¹ * (u t)^2
+  have hShell : ∫ t in Ioi 0, shell t =
+      r⁻¹ * (∫ t in 0..r, d₂ t) + ∫ t in Ioi r, d₁ t := by
+    have he₁ : EqOn (fun t => r⁻¹ * d₂ t) shell (Ioc 0 r) := by
+      intro t ht
+      simp only [shell, max_eq_left ht.2, d₂]
+      ring
+    have he₂ : EqOn d₁ shell (Ioi r) := by
+      intro t ht
+      have ht0 : 0 < t := hr.trans_lt ht
+      dsimp [shell, d₁]
+      rw [max_eq_right ht.le]
+      field_simp [ht0.ne']
+    have hi₁' : IntegrableOn (fun t => r⁻¹ * d₂ t) (Ioc 0 r) :=
+      (hd₂.mono_set (show Ioc 0 r ⊆ Ioi 0 from fun _ h => h.1)).const_mul r⁻¹
+    have hi₁ := hi₁'.congr_fun he₁ measurableSet_Ioc
+    have hi₂ := (hd₁.mono_set (Ioi_subset_Ioi hr)).congr_fun he₂ measurableSet_Ioi
+    rw [← Ioc_union_Ioi_eq_Ioi hr,
+      setIntegral_union (Ioc_disjoint_Ioi le_rfl) measurableSet_Ioi hi₁ hi₂,
+      ← setIntegral_congr_fun measurableSet_Ioc he₁,
+      ← setIntegral_congr_fun measurableSet_Ioi he₂,
+      integral_const_mul, intervalIntegral.integral_of_le hr]
+  have hShellV : κ * (∫ t in Ioi 0, shell t) = -v r := by
+    rw [hShell]
+    have h₁ := hFlux r hr
+    have h₂ := hTail r hr
+    by_cases h0 : r = 0
+    · rw [h0] at h₂ ⊢
+      simpa [F] using h₂
+    · have hEq : κ * (r⁻¹ * (∫ t in 0..r, d₂ t)) = r * deriv v r := by
+        rw [← mul_assoc, mul_comm κ, mul_assoc, ← h₁]
+        dsimp [q]
+        field_simp [h0]
+      rw [mul_add, hEq, h₂]
+      dsimp [F]
+      ring
+  have hKernel : (∫ y : E, TauCeti.newtonianKernel 3 (x-y) * (u ‖y‖)^2) =
+      ∫ t in Ioi 0, shell t := by
+    simpa only [E, shell, r] using radial_newtonian_shell u hSource x
+  simp_rw [hRadial]
+  rw [hKernel]
+  dsimp [κ] at hShellV
+  linarith only [hShellV]
+
+/-- The same verified standing live-convergence profile has a nonzero central
+matter amplitude and its regulator is the independent Coulomb integral. -/
+theorem choquard_native_newtonian_kernel :
+    ∃ a > 0, ∃ t₀ L : ℝ, 1 < L ∧
+      ∃ C ≥ 0,
+      StandingWeightedProfile (choquardMatterProfile a t₀) (choquardRegulatorProfile a t₀ L)
+        (choquardFrequency L) C ∧
+      choquardMatterProfile a t₀ 0 ≠ 0 ∧
+      ∀ x : EuclideanSpace ℝ (Fin 3),
+        choquardRegulatorProfile a t₀ L (fun i => x i) =
+          -(19 / 12 : ℝ) * ∫ y : EuclideanSpace ℝ (Fin 3),
+            TauCeti.newtonianKernel 3 (x - y) * (choquardMatterProfile a t₀ (fun i => y i)) ^ 2 := by
+  obtain ⟨a, ha, t₀, L, hL, C, hC, H, _⟩ := choquard_live_slow_time_convergence
+  have hA : choquardMatterProfile a t₀ 0 = (6 * Real.sqrt 2 / 19) * a := by
+    simp [choquardMatterProfile, radialCartesian, radiusSq, choquardSquaredPath, choquardRadialPath]
+  refine ⟨a, ha, t₀, L, hL, C, hC, H, ?_, ?_⟩
+  · rw [hA]
+    exact (show 0 < (6 * Real.sqrt 2 / 19) * a by positivity).ne'
+  · intro x
+    exact standing_radial_newtonian_kernel _ _ _ C hC H x
 
 end
 end C19SchrodingerPoisson
