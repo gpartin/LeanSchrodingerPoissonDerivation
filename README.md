@@ -156,3 +156,11 @@ axioms. See [DERIVATION.md](DERIVATION.md) for the scaling and
 [RED_TEAM.md](RED_TEAM.md) for the closed standing case and the remaining general case.
 
 [Support independent mathematical research](https://emergentphysicslab.com/sponsor)
+
+### Independent Coulomb-kernel comparison
+
+The native standing radial profile has the decay and Poisson row that fix its
+regulator potential. The independent TauCeti Newtonian kernel is used directly
+for the same nonzero native profile, with the factor −19/12 and the boundary
+condition at infinity retained. This identifies the Poisson component only; it
+is not an independent full coupled Choquard solution theorem or a physical claim.

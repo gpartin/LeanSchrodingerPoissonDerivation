@@ -194,6 +194,8 @@ run_cmd do
 #print axioms C19SchrodingerPoisson.choquard_live_slow_time_convergence
 #print axioms C19SchrodingerPoisson.standing_uniform_error_tends_to_zero
 #print axioms C19SchrodingerPoisson.choquard_standing_virial
+#print axioms C19SchrodingerPoisson.standing_radial_newtonian_kernel
+#print axioms C19SchrodingerPoisson.choquard_native_newtonian_kernel
 
 section
 open C19SchrodingerPoisson
